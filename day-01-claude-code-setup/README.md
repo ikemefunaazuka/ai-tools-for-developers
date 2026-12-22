@@ -8,7 +8,7 @@ Both pages are here, so open them side by side and judge for yourself.
 | [`without-skills/index.html`](without-skills/index.html) | Only the prompt |
 | [`with-skills/index.html`](with-skills/index.html) | The prompt, plus Taste Skill and Emil Kowalski's design engineering skill |
 
-The prompt is in [`prompt.txt`](prompt.txt). Download the folder and double-click each page. There's nothing to install.
+The prompt is in [`prompt.txt`](prompt.txt). For the second page I also told Claude which two skills to use. Download the folder and double-click each page. There's nothing to install.
 
 ## What I noticed
 
