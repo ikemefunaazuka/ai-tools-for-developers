@@ -1,0 +1,1 @@
+Build a landing page for Plateau Roast, a small coffee roaster in Jos, Nigeria. They roast every Friday and deliver in Lagos, Abuja and Jos. Goal: get people to order a tasting box. One file, index.html, plain HTML, CSS and JavaScript, responsive. No external images. Do not invent reviews, awards or numbers.

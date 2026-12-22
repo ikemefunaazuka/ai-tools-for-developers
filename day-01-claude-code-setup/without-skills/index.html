@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en-NG">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plateau Roast | Coffee tasting box, roasted Fridays in Jos</title>
+<meta name="description" content="Order a tasting box from Plateau Roast, a small coffee roaster in Jos. Roasted every Friday, delivered in Lagos, Abuja and Jos.">
+<meta name="theme-color" content="#F5B72F">
+<style>
+:root {
+  --sun: #F5B72F;
+  --sun-pale: #FCE3A6;
+  --ink: #2B1424;
+  --ink-soft: #654F5E;
+  --plum: #4B2340;
+  --cherry: #B4232A;
+  --leaf: #2F6B4F;
+  --mist: #EEF2EF;
+  --white: #FFFFFF;
+  --line: #C9CFCA;
+  --field: #7D6B77;
+  --display: Rockwell, "Rockwell Nova", "Roboto Slab", "Noto Serif", Georgia, serif;
+  --body: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --gutter: clamp(20px, 5vw, 72px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 1.0625rem/1.6 var(--body); color: var(--ink); background: var(--white); }
+h1, h2, h3, p, ol, ul, fieldset { margin: 0; padding: 0; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; line-height: 1.06; letter-spacing: -.02em; text-wrap: balance; }
+h2 { font-size: clamp(2rem, 4.4vw, 3.4rem); }
+a { color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--cherry); outline-offset: 3px; }
+.wrap { max-width: 1240px; margin-inline: auto; padding-inline: var(--gutter); }
+.skip { position: absolute; left: 12px; top: -80px; z-index: 5; background: var(--ink); color: var(--white); padding: 12px 18px; }
+.skip:focus { top: 12px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 12px 28px;
+  border: 0; border-radius: 6px; background: var(--ink); color: var(--white);
+  font-weight: 650; text-decoration: none; cursor: pointer; transition: background-color .18s;
+}
+.btn:hover { background: var(--cherry); }
+
+/* Hero */
+.hero { background: var(--sun); overflow: hidden; }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font: 700 1.25rem/1 var(--display); text-decoration: none; min-height: 44px; }
+.brand svg { width: 34px; height: 34px; }
+.bar > a:last-child { font-weight: 650; min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: 5px; white-space: nowrap; }
+.pitch { display: grid; grid-template-columns: 1.45fr 1fr; gap: 24px clamp(32px, 6vw, 96px); align-items: end; padding-block: clamp(28px, 4vw, 56px) 20px; }
+.pitch h1 { font-size: clamp(2.7rem, 7vw, 6rem); line-height: .98; letter-spacing: -.035em; }
+.pitch p { font-size: 1.1875rem; max-width: 34ch; margin-bottom: 22px; }
+.scene { display: block; width: 100%; height: clamp(250px, 29vw, 620px); }
+.bag { animation: rise .8s cubic-bezier(.2,.8,.25,1) both; }
+.bag:nth-of-type(2) { animation-delay: .1s; }
+.bag:nth-of-type(3) { animation-delay: .2s; }
+@keyframes rise { from { transform: translateY(90px); } }
+
+/* Week */
+.week { background: var(--ink); color: var(--white); padding-block: clamp(56px, 8vw, 112px); }
+.week-head { display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px clamp(32px, 6vw, 96px); align-items: end; }
+.week-head p { color: #E3D6DE; max-width: 42ch; }
+.days { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr) 2.6fr repeat(2, 1fr); gap: 8px; margin-top: 44px; }
+.days li { background: var(--plum); border-radius: 6px; min-height: 148px; padding: 16px; font-weight: 600; color: #E3D6DE; }
+.days .fri { background: var(--sun); color: var(--ink); display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+.days .fri b { font: 700 clamp(1.5rem, 2.8vw, 2.25rem)/1.05 var(--display); letter-spacing: -.02em; }
+
+/* Delivery */
+.cities { padding-block: clamp(64px, 9vw, 128px); }
+.cities ul { list-style: none; margin-top: 32px; border-top: 2px solid var(--ink); }
+.cities li { border-bottom: 2px solid var(--ink); }
+.city {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 0;
+  text-decoration: none; transition: background-color .18s, padding .18s;
+}
+.city strong { font: 700 clamp(2.4rem, 7vw, 5rem)/1 var(--display); letter-spacing: -.03em; }
+.city span { font-weight: 600; text-decoration: underline; text-underline-offset: 5px; text-align: right; }
+.city:hover { background: var(--sun-pale); padding-inline: 18px; }
+
+/* Tasting */
+.taste { background: var(--mist); padding-block: clamp(64px, 9vw, 120px); }
+.taste-grid { display: grid; grid-template-columns: 1fr 1.45fr; gap: 40px clamp(32px, 6vw, 96px); }
+.taste-grid > div p { margin-top: 18px; max-width: 38ch; color: var(--ink-soft); }
+.steps { list-style: none; counter-reset: s; display: grid; gap: 30px; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 52px 1fr; }
+.steps li::before { content: counter(s); font: 700 2rem/1 var(--display); color: var(--leaf); }
+.steps h3 { font-size: 1.4rem; margin-bottom: 6px; }
+.steps p { max-width: 56ch; }
+
+/* Order */
+.order { background: var(--sun); padding-block: clamp(64px, 9vw, 120px); }
+.order-grid { display: grid; grid-template-columns: 1fr 1.45fr; gap: 36px clamp(32px, 6vw, 96px); align-items: start; }
+.order-intro p { margin-top: 18px; max-width: 36ch; }
+.panel { background: var(--white); border-radius: 10px; padding: clamp(22px, 4vw, 44px); }
+.panel form { display: grid; gap: 24px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+label, legend { display: block; font-weight: 650; margin-bottom: 7px; padding: 0; }
+.opt { font-weight: 400; color: var(--ink-soft); }
+input[type=text], input[type=tel], textarea { width: 100%; min-height: 52px; padding: 12px 14px; border: 1.5px solid var(--field); border-radius: 6px; background: var(--white); }
+textarea { min-height: 92px; resize: vertical; display: block; }
+[aria-invalid=true] { border-color: var(--cherry) !important; }
+.err { color: var(--cherry); font-size: .97rem; font-weight: 600; margin-top: 6px; }
+fieldset { border: 0; min-width: 0; }
+.picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.picks label { position: relative; margin: 0; }
+.picks input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.picks span { display: grid; place-items: center; min-height: 52px; border: 1.5px solid var(--field); border-radius: 6px; }
+.picks input:hover + span { background: var(--mist); }
+.picks input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.picks input:focus-visible + span { outline: 3px solid var(--cherry); outline-offset: 3px; }
+.qty { display: inline-flex; border: 1.5px solid var(--field); border-radius: 6px; overflow: hidden; }
+.qty button { width: 52px; height: 50px; border: 0; background: var(--mist); font-size: 1.4rem; cursor: pointer; }
+.qty button:hover:not(:disabled) { background: var(--sun-pale); }
+.qty button:disabled { color: #978c93; cursor: default; }
+.qty button:focus-visible { outline-offset: -4px; }
+.qty output { width: 60px; display: grid; place-items: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.done h3 { font-size: 1.8rem; }
+.done p { margin-top: 12px; }
+.done pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; background: var(--mist); border-radius: 6px; padding: 18px; margin: 20px 0; }
+.acts { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn.quiet { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.btn.quiet:hover { background: var(--mist); }
+
+footer { background: var(--ink); color: var(--white); padding-block: 40px; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 32px; }
+footer p { color: #E3D6DE; }
+
+@media (max-width: 820px) {
+  .pitch, .week-head, .taste-grid, .order-grid { grid-template-columns: 1fr; }
+  .days { grid-template-columns: repeat(6, 1fr); }
+  .days li { min-height: 0; padding: 12px 4px; text-align: center; font-size: .95rem; }
+  .days .fri { grid-column: 1 / -1; grid-row: 1; padding: 20px; text-align: left; font-size: 1.0625rem; min-height: 130px; }
+}
+@media (max-width: 520px) {
+  .two { grid-template-columns: 1fr; }
+  .pitch .btn, form > .btn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#order">Skip to the order form</a>
+
+<header class="hero">
+  <div class="wrap bar">
+    <a class="brand" href="#top" id="top">
+      <svg viewBox="0 0 40 40" aria-hidden="true" fill="#2B1424"><path d="M13 3q10-3 14 3 2 6-5 7-10 1-12-3-1-5 3-7Z"/><path d="M8 15q12-3 23 0 4 5-1 9-12 3-22 0-5-5 0-9Z"/><path d="M4 27q16-3 32 0 4 6 0 10H4q-4-5 0-10Z"/></svg>
+      Plateau Roast
+    </a>
+    <a href="#order">Order a box</a>
+  </div>
+  <div class="wrap pitch">
+    <h1>Roasted Friday, up on the Plateau.</h1>
+    <div>
+      <p>We're a small coffee roaster in Jos. Start with a tasting box, delivered in Lagos, Abuja and Jos.</p>
+      <a class="btn" href="#order">Order a tasting box</a>
+    </div>
+  </div>
+
+  <svg class="scene" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Illustration of an open box of coffee bags among the stacked boulders of the Jos Plateau">
+    <circle cx="560" cy="215" r="118" fill="#FCE3A6"/>
+    <path d="M0 292Q150 226 330 268T690 262T1050 246T1440 274V420H0Z" fill="#E08A2C"/>
+    <path d="M0 330Q220 284 470 318T940 304T1440 322V420H0Z" fill="#B4232A"/>
+    <!-- left stack -->
+    <g fill="#4B2340">
+      <path d="M40 262Q120 226 246 246Q300 270 288 330Q270 376 150 374Q34 372 18 326Q14 284 40 262Z"/>
+      <path d="M84 156Q150 124 232 146Q272 172 254 216Q226 248 146 242Q74 238 66 202Q64 172 84 156Z"/>
+      <path d="M122 78Q170 50 216 72Q240 96 220 124Q188 144 142 134Q108 122 108 102Q110 86 122 78Z"/>
+      <path d="M270 312Q340 280 404 310Q430 340 412 378H262Q250 340 270 312Z"/>
+    </g>
+    <g fill="#6D3659">
+      <path d="M40 262Q120 226 246 246Q170 250 116 278Q60 300 18 326Q14 284 40 262Z"/>
+      <path d="M84 156Q150 124 232 146Q160 152 118 172Q84 188 66 202Q64 172 84 156Z"/>
+      <path d="M122 78Q170 50 216 72Q160 78 108 102Q110 86 122 78Z"/>
+    </g>
+    <!-- right stack -->
+    <g fill="#4B2340">
+      <path d="M1130 250Q1230 208 1360 238Q1430 268 1416 340Q1390 384 1260 382Q1126 380 1108 324Q1104 274 1130 250Z"/>
+      <path d="M1200 122Q1280 84 1352 116Q1390 152 1366 200Q1330 226 1256 218Q1190 210 1180 172Q1180 140 1200 122Z"/>
+      <path d="M1040 326Q1090 296 1140 322Q1162 346 1150 382H1030Q1022 350 1040 326Z"/>
+    </g>
+    <g fill="#6D3659">
+      <path d="M1130 250Q1230 208 1360 238Q1260 244 1190 278Q1140 302 1108 324Q1104 274 1130 250Z"/>
+      <path d="M1200 122Q1280 84 1352 116Q1270 122 1180 172Q1180 140 1200 122Z"/>
+    </g>
+    <path d="M0 372Q360 344 720 362T1440 356V420H0Z" fill="#2B1424"/>
+    <!-- tasting box -->
+    <g>
+      <path d="M612 226H908L936 256H584Z" fill="#8F5A2A"/>
+      <g class="bag"><path d="M626 112H708V300H626Z" fill="#2F6B4F"/><path d="M626 112H708V134H626Z" fill="#1F4D38"/><rect x="642" y="156" width="50" height="50" rx="3" fill="#fff"/><circle cx="667" cy="181" r="13" fill="#F5B72F"/></g>
+      <g class="bag"><path d="M719 90H801V300H719Z" fill="#fff"/><path d="M719 90H801V112H719Z" fill="#D8CDD4"/><rect x="735" y="134" width="50" height="50" rx="3" fill="#B4232A"/><path d="M747 171L760 147L773 171Z" fill="#fff"/></g>
+      <g class="bag"><path d="M812 112H894V300H812Z" fill="#B4232A"/><path d="M812 112H894V134H812Z" fill="#84171D"/><rect x="828" y="156" width="50" height="50" rx="3" fill="#fff"/><path d="M839 170H867V178H839ZM839 184H867V192H839Z" fill="#2F6B4F"/></g>
+      <path d="M584 256H936V390H584Z" fill="#D79A56"/>
+      <path d="M584 256H936V268H584Z" fill="#B97B3A"/>
+      <g fill="#2B1424" transform="translate(620 296) scale(1.55)"><path d="M13 3q10-3 14 3 2 6-5 7-10 1-12-3-1-5 3-7Z"/><path d="M8 15q12-3 23 0 4 5-1 9-12 3-22 0-5-5 0-9Z"/><path d="M4 27q16-3 32 0 4 6 0 10H4q-4-5 0-10Z"/></g>
+      <text x="702" y="324" font-family="Rockwell, Roboto Slab, Georgia, serif" font-weight="700" font-size="29" fill="#2B1424">Plateau Roast</text>
+      <text x="702" y="354" font-family="Segoe UI, Roboto, Arial, sans-serif" font-weight="600" font-size="20" fill="#2B1424">Tasting box, Jos</text>
+    </g>
+  </svg>
+</header>
+
+<main>
+  <section class="week" aria-labelledby="week-h">
+    <div class="wrap">
+      <div class="week-head">
+        <h2 id="week-h">One roast day a week</h2>
+        <p>We roast every Friday, here in Jos. Then your coffee heads out to you.</p>
+      </div>
+      <ol class="days">
+        <li>Mon</li><li>Tue</li><li>Wed</li><li>Thu</li>
+        <li class="fri"><span>Friday</span><b id="next">Roast day</b></li>
+        <li>Sat</li><li>Sun</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="cities" aria-labelledby="cities-h">
+    <div class="wrap">
+      <h2 id="cities-h">Where we deliver</h2>
+      <ul>
+        <li><a class="city" href="#order" data-city="Lagos"><strong>Lagos</strong><span>Order to Lagos</span></a></li>
+        <li><a class="city" href="#order" data-city="Abuja"><strong>Abuja</strong><span>Order to Abuja</span></a></li>
+        <li><a class="city" href="#order" data-city="Jos"><strong>Jos</strong><span>Order to Jos</span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="taste" aria-labelledby="taste-h">
+    <div class="wrap taste-grid">
+      <div>
+        <h2 id="taste-h">Find the coffee you like</h2>
+        <p>That's what a tasting box is for. You don't need special equipment, just a quiet half hour and a few cups.</p>
+      </div>
+      <ol class="steps">
+        <li><div><h3>Brew them the same way</h3><p>Use the same amount of coffee and water each time, so the only thing that changes is the coffee.</p></div></li>
+        <li><div><h3>Let them cool a little</h3><p>Very hot coffee hides its flavour. Take a sip warm, then another a few minutes later.</p></div></li>
+        <li><div><h3>Go back and forth</h3><p>Differences show up when you taste side by side. Is one sharper, sweeter or heavier than the next?</p></div></li>
+        <li><div><h3>Write down your favourite</h3><p>Plain words are fine. "I'd drink this every morning" is a perfectly good tasting note.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="order" id="order" aria-labelledby="order-h">
+    <div class="wrap order-grid">
+      <div class="order-intro">
+        <h2 id="order-h">Order your tasting box</h2>
+        <p>Tell us where it's going. The form writes your order as a message, ready to send to us.</p>
+        <p>No payment is taken on this page.</p>
+      </div>
+      <div class="panel">
+        <noscript><p>This form needs JavaScript. Please turn it on to write your order.</p></noscript>
+        <form id="form" novalidate>
+          <fieldset id="city-set" aria-describedby="city-err">
+            <legend>Delivery city</legend>
+            <div class="picks">
+              <label><input type="radio" name="city" value="Lagos"><span>Lagos</span></label>
+              <label><input type="radio" name="city" value="Abuja"><span>Abuja</span></label>
+              <label><input type="radio" name="city" value="Jos"><span>Jos</span></label>
+            </div>
+            <p class="err" id="city-err" hidden>Choose a delivery city.</p>
+          </fieldset>
+          <div class="two">
+            <div><label for="name">Your name</label><input type="text" id="name" name="name" autocomplete="name" aria-describedby="name-err"><p class="err" id="name-err" hidden>Enter your name.</p></div>
+            <div><label for="phone">Phone number</label><input type="tel" id="phone" name="phone" autocomplete="tel" aria-describedby="phone-err"><p class="err" id="phone-err" hidden>Enter a phone number we can reach you on.</p></div>
+          </div>
+          <div><label for="address">Delivery address</label><input type="text" id="address" name="address" autocomplete="street-address" aria-describedby="address-err"><p class="err" id="address-err" hidden>Enter the delivery address.</p></div>
+          <div role="group" aria-labelledby="qty-l">
+            <span id="qty-l" style="display:block;font-weight:650;margin-bottom:7px">Number of boxes</span>
+            <div class="qty"><button type="button" id="less" aria-label="One box fewer" disabled>&minus;</button><output id="qty" aria-live="polite">1</output><button type="button" id="more" aria-label="One box more">+</button></div>
+          </div>
+          <div><label for="note">How do you make coffee? <span class="opt">(optional)</span></label><textarea id="note" name="note" placeholder="French press, moka pot, just a kettle..."></textarea></div>
+          <button class="btn" type="submit">Write my order</button>
+        </form>
+        <div class="done" id="done" hidden>
+          <h3 id="done-h" tabindex="-1">Your order is ready to send</h3>
+          <p id="done-p"></p>
+          <pre id="msg"></pre>
+          <div class="acts">
+            <a class="btn" id="send" target="_blank" rel="noopener" hidden>Send on WhatsApp</a>
+            <button class="btn" type="button" id="copy">Copy order</button>
+            <button class="btn quiet" type="button" id="edit">Edit order</button>
+          </div>
+          <p id="copied" role="status"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="brand">Plateau Roast</span>
+    <p>Roasted every Friday in Jos, Nigeria. Delivered in Lagos, Abuja and Jos.</p>
+  </div>
+</footer>
+
+<script>
+// SET THIS BEFORE LAUNCH: the WhatsApp number that receives orders, in
+// international format, digits only (234 followed by the number without its 0).
+// While it is empty, customers can only copy their order message.
+const WHATSAPP_NUMBER = "";
+
+const $ = id => document.getElementById(id);
+
+// Next roast day, worked out in Nigerian time (UTC+1 all year)
+const now = new Date(Date.now() + 3600000);
+const wait = (5 - now.getUTCDay() + 7) % 7;
+now.setUTCDate(now.getUTCDate() + wait);
+$("next").textContent = wait === 0 ? "We're roasting today" :
+  "Next roast: " + now.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+
+const form = $("form");
+document.querySelectorAll("[data-city]").forEach(a => a.addEventListener("click", () => {
+  form.querySelector(`[name=city][value="${a.dataset.city}"]`).checked = true;
+  $("city-err").hidden = true;
+  showForm();
+}));
+
+let qty = 1;
+function setQty(n) {
+  qty = Math.max(1, n);
+  $("qty").textContent = qty;
+  $("less").disabled = qty === 1;
+}
+$("less").addEventListener("click", () => setQty(qty - 1));
+$("more").addEventListener("click", () => setQty(qty + 1));
+
+const checks = {
+  name: v => v.length > 0,
+  phone: v => /^[+\d\s()-]+$/.test(v) && v.replace(/\D/g, "").length >= 10,
+  address: v => v.length > 0
+};
+function check(id) {
+  const ok = checks[id]($(id).value.trim());
+  $(id).setAttribute("aria-invalid", String(!ok));
+  $(id + "-err").hidden = ok;
+  return ok;
+}
+Object.keys(checks).forEach(id => $(id).addEventListener("input", () => {
+  if ($(id).getAttribute("aria-invalid") === "true") check(id);
+}));
+$("city-set").addEventListener("change", () => { $("city-err").hidden = true; });
+
+function showForm() { form.hidden = false; $("done").hidden = true; }
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const city = form.querySelector("[name=city]:checked");
+  $("city-err").hidden = !!city;
+  const bad = Object.keys(checks).filter(id => !check(id));
+  if (!city) { form.querySelector("[name=city]").focus(); return; }
+  if (bad.length) { $(bad[0]).focus(); return; }
+
+  const val = id => $(id).value.trim();
+  const lines = [
+    "Hello Plateau Roast, I'd like to order a tasting box.", "",
+    "Boxes: " + qty,
+    "Name: " + val("name"),
+    "Phone: " + val("phone"),
+    "Deliver to: " + val("address") + ", " + city.value
+  ];
+  if (val("note")) lines.push("How I make coffee: " + val("note"));
+  const text = lines.join("\n");
+
+  $("msg").textContent = text;
+  $("copied").textContent = "";
+  $("send").hidden = !WHATSAPP_NUMBER;
+  $("copy").classList.toggle("quiet", !!WHATSAPP_NUMBER);
+  if (WHATSAPP_NUMBER) $("send").href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
+  $("done-p").textContent = WHATSAPP_NUMBER
+    ? "It hasn't been sent yet. Check the details, then send it to us on WhatsApp."
+    : "It hasn't been sent yet. Copy it and send it to Plateau Roast.";
+  form.hidden = true;
+  $("done").hidden = false;
+  $("done-h").focus();
+});
+
+$("edit").addEventListener("click", () => { showForm(); $("name").focus(); });
+$("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("msg").textContent);
+    $("copied").textContent = "Order copied.";
+  } catch {
+    getSelection().selectAllChildren($("msg"));
+    $("copied").textContent = "Your order is selected. Press and hold, or use Ctrl+C, to copy it.";
+  }
+});
+</script>
+</body>
+</html>
