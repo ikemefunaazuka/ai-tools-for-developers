@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One prompt, three pages</title>
+<style>
+* { margin: 0; box-sizing: border-box } body { height: 100dvh; display: grid; grid-template-rows: auto 1fr; font: 600 17px/1.4 system-ui, sans-serif; background: #07304d; color: #fff }
+form { border: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 14px }
+label { min-height: 44px; display: flex; align-items: center; padding: 0 20px; border-radius: 22px; background: #0d4f76; cursor: pointer } input { position: absolute; opacity: 0 }
+label:has(:checked) { background: #f5a340; color: #2a1003 } label:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 3px }
+iframe { width: 100%; height: 100%; border: 0; background: #fff }
+</style>
+</head>
+<body>
+<form aria-label="Choose a page">
+  <label><input type="radio" name="p" value="a-prompt-only" checked>Only the prompt</label>
+  <label><input type="radio" name="p" value="b-taste-skill">With Taste Skill</label>
+  <label><input type="radio" name="p" value="c-full-stack">Built further with Claude</label>
+</form>
+<iframe title="The chosen page" src="a-prompt-only/index.html"></iframe>
+<script>document.querySelector('form').onchange = (e) => { document.querySelector('iframe').src = e.target.value + '/index.html'; };</script>
+</body>
+</html>

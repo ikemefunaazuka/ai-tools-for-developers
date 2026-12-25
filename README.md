@@ -6,6 +6,7 @@ behind each video.
 | Day | Topic | Folder |
 |---|---|---|
 | 1 | My Claude Code setup for web apps | [`day-01-claude-code-setup`](day-01-claude-code-setup) |
+| 2 | Taste Skill, taken apart: one prompt, three pages | [`day-02-taste-skill`](day-02-taste-skill) |
 
 Every topic has its own folder with its own README, so you can open just the one you're watching. I add more as the videos go out.
 

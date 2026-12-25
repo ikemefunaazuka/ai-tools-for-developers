@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plateau Glass, a pour-over brewer you can see through</title>
+<meta name="description" content="A glass pour-over brewer in five parts, for one to four cups. Delivered in Lagos, Abuja and Jos. A demo by Precious Ikemefuna Azuka.">
+<meta name="theme-color" content="#07304d">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="menu"><a href="#top" class="brand">Plateau Glass</a><nav aria-label="Page"><a href="#apart">Parts</a><a href="#pourit">Pour</a><a href="#lens">Lens</a></nav><button type="button" data-order>Order</button></header>
+<main id="main">
+<div class="story" id="top">
+  <div class="track"><div class="stage"><img src="still.webp" alt="A glass brewer: a round jug half full of coffee, a wooden collar, a steel filter in a glass cone, and a glass lid." width="960" height="1200"></div></div>
+  <section class="hero"><div><h1>Coffee, with nothing to hide.</h1><p>A glass pour-over brewer for one to four cups.</p><button type="button" class="go" data-order>Order the brewer</button></div></section>
+  <section class="apart" id="apart" aria-labelledby="ah"><div class="hold"><h2 id="ah">Five parts. No glue.</h2>
+    <ol class="parts"><li><b>Glass lid</b><span>Keeps the heat in.</span></li><li><b>Steel filter</b><span>No paper to buy.</span></li><li><b>Glass cone</b><span>Holds the filter.</span></li><li><b>Wooden collar</b><span>Safe to hold.</span></li><li><b>Glass jug</b><span>Shows you when to stop.</span></li></ol></div></section>
+  <section class="pour" id="pourit" aria-labelledby="ph"><div><h2 id="ph">Hold to pour.</h2><p>Let go whenever you like. You’ll see exactly where you are.</p><div class="acts"><button type="button" class="go" id="pour">Hold to pour</button><button type="button" class="plain" id="empty">Empty it</button></div><p id="said" role="status">Enough to share.</p></div></section>
+</div>
+<section data-light class="size" aria-labelledby="sh"><h2 id="sh">How many cups?</h2>
+  <div class="cups"><span aria-hidden="true">1</span><span aria-hidden="true">2</span><span aria-hidden="true">3</span><span aria-hidden="true">4</span><div class="thumb" aria-hidden="true"></div><input id="cups" type="range" min="1" max="4" step="0.01" value="2" aria-label="Number of cups"></div>
+  <p id="cupnote" role="status">Two cups. Fill to the widest part of the jug.</p></section>
+<section data-light class="brew" aria-labelledby="bh"><h2 id="bh">Take your time. It’s your morning.</h2>
+  <div class="steps"><article><h3>Rinse</h3><p>Run hot water through the steel filter, then empty the jug.</p></article><article><h3>Wet the coffee</h3><p>Pour just enough to darken it. Wait for the bubbles to stop.</p></article><article><h3>Pour in circles</h3><p>Start in the middle and move outwards. Keep the stream thin.</p></article><article><h3>Lift it out</h3><p>Take the cone away, put the lid on the jug, and carry it to the table.</p></article></div></section>
+<section data-light class="care" aria-labelledby="ch"><h2 id="ch">Looking after it</h2><dl><div><dt>Glass</dt><dd>Warm water and a soft sponge. Let it cool down first.</dd></div><div><dt>Steel</dt><dd>Rinse straight away, before the oils dry.</dd></div><div><dt>Wood</dt><dd>Wipe it. Don’t leave it soaking.</dd></div></dl></section>
+<section class="lab" id="lens" aria-labelledby="lh"><div class="intro"><h2 id="lh">The menu is made of glass too.</h2><p>This is the lens behind it. Drag it over the words, change it, and take the CSS with you.</p><p id="lv" class="small"></p></div>
+  <div class="field"><p aria-hidden="true">Jos wakes up cold. The kettle is on, the window is wet, and somebody has already started the coffee. Pour slowly. Watch it climb the glass. There’s nowhere to be until it’s done, and the whole street can smell it now.</p><div class="pane" tabindex="0" role="img" aria-label="A glass lens. Use the arrow keys to move it."></div></div>
+  <div class="dials"><label>Bend<input type="range" name="bend" min="0" max="200" value="110"></label><label>Edge width<input type="range" name="rim" min="8" max="70" value="44"></label><label>Blur<input type="range" name="blur" min="0" max="16" step=".5" value="1"></label><label>Tint<input type="range" name="tint" min="0" max=".5" step=".01" value=".08"></label><label class="tick"><input type="checkbox" id="bendon" checked>Bend the light</label></div>
+  <div class="code"><pre><code id="css"></code></pre><button type="button" id="copy">Copy the CSS</button></div></section>
+<section data-light class="where" aria-labelledby="wh"><h2 id="wh">We deliver in Lagos, Abuja and Jos.</h2><div class="qs"><details><summary>Does it need paper filters?</summary><p>No. The steel filter does the job, and you rinse it after each brew.</p></details><details><summary>Can I put it on a stove?</summary><p>No. Boil the water in a kettle and pour it in.</p></details><details><summary>What if a part breaks?</summary><p>Every part comes away on its own, so tell us which one when you write to us.</p></details></div></section>
+<section class="end"><h2>Watch your next cup happen.</h2><button type="button" class="go" data-order>Order the brewer</button></section>
+</main>
+<footer><p>Plateau Glass and Plateau Roast are made up for a tutorial. Nothing here is for sale, and the order form sends nothing.</p><p>Made by Precious Ikemefuna Azuka. <a href="https://github.com/ikemefunaazuka/ai-tools-for-developers">See the code</a></p></footer>
+<dialog id="sheet" aria-labelledby="oh"><div class="veil"></div><div class="card"><div class="in"><div class="grip" aria-hidden="true"><i></i></div><button type="button" id="x" aria-label="Close">Close</button><h2 id="oh">Order the brewer</h2>
+  <form><label>Cups you usually make<select id="size"><option value="1">One</option><option value="2" selected>Two</option><option value="3">Three</option><option value="4">Four</option></select></label><label>Where should it go?<select><option>Lagos</option><option>Abuja</option><option>Jos</option></select></label><button class="go">Send the order</button><p class="small">This is a demo, so it sends nothing.</p></form><p class="done" tabindex="-1" hidden>That’s how it would feel. Nothing was sent.</p></div></div></dialog>
+<script src="page.js"></script>
+</body></html>
