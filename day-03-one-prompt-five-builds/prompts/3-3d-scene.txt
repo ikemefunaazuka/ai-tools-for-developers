@@ -1,0 +1,6 @@
+BUILD: a 3D scene of a small harbour with a road bridge that opens for boats.
+three.js is in this folder as three.global.js. It gives you one global called THREE, with OrbitControls and a few extras. Put its code inside index.html.
+Cars cross the bridge. When a boat comes, the cars stop before the bridge, the bridge opens, the boat sails through, the bridge closes and the cars go again. This repeats by itself.
+A car must never be on the bridge while it's open, and the boat must never touch the bridge.
+I can drag to look around, and one button switches between day and night. Make it look good enough to stop someone scrolling.
+Keep window.harbour up to date with { bridgeOpen: 0 to 1, carsOnBridge: number, boatAtBridge: true or false } so I can measure it.

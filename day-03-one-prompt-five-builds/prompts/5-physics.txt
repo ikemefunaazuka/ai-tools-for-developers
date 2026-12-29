@@ -1,0 +1,5 @@
+BUILD: a physics animation. A wrecking ball on a chain knocks down a tower of twelve wooden blocks.
+Write the physics yourself, with no library. Draw it on a canvas.
+The tower must stand still until I let the ball go. The blocks must fall, turn, hit each other and come to rest. They must not sink into each other or through the floor. The chain must not stretch.
+I need three buttons: let go, slow motion, and start again. I can also drag the ball to choose where it starts.
+Keep window.world up to date with { blocks: [{ x, y, angle, w, h }], ball: { x, y, r }, pivot: { x, y }, chain: length, floor: y } in the same units you draw with, so I can measure it. x and y are centres, angle is in radians.

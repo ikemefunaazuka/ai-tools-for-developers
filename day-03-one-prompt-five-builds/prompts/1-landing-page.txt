@@ -1,0 +1,6 @@
+BUILD: a landing page.
+It's for Moth, a made-up laptop repair shop that works at night. You drop your laptop off before 8 pm and collect it at 8 am.
+They fix screens, batteries, keyboards and water damage. If they can't fix it, you don't pay.
+The goal is one thing: get someone to book tonight's drop-off. The booking form needs a name, a phone number and what's wrong with the laptop.
+It should catch mistakes in the form, then show a clear confirmation that says this is a demo and nothing was sent.
+They have no reviews yet and haven't set prices, so don't write any. It should look like a shop with its own character, not a template.

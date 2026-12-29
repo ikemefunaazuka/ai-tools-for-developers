@@ -1,0 +1,4 @@
+Build what is described below. This is the only message you will get, so make your own decisions and finish it.
+Put everything in one file called index.html that opens with a double click, with no internet.
+It has to work on a phone and on a laptop. Do not invent facts, reviews or numbers.
+Before you stop, check your own work. Then tell me in plain words what works and what doesn't.

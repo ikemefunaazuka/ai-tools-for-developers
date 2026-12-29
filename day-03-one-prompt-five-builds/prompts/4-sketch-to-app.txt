@@ -1,0 +1,2 @@
+BUILD: the app in sketch.png, which is in this folder. Look at the picture first.
+It's my rough drawing. Follow it, including the notes in the margins. Make it a real, working app that looks finished.

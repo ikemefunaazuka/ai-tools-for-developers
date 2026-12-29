@@ -1,0 +1,5 @@
+BUILD: a chart dashboard from orders.csv, which is in this folder.
+It's one year of orders for a small online shop. Refunds are negative amounts. The file was typed by people, so check it before you chart it.
+Fix only what is clearly wrong, and say on the page what you found and what you did about it.
+Show the total sales after refunds, sales by month, and sales by product. The owner has ten seconds, so the most important thing comes first.
+Let them filter by product, and every number and chart must follow the filter.
