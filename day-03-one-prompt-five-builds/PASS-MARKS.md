@@ -13,3 +13,5 @@ Every mark comes from a line in the prompt. One run each, no second message, nob
 | **5 Physics** | The tower moves less than 1% of a block's height in 10 seconds before I let go | The chain's length changes by less than 1% for the whole swing | Blocks never sink into each other or the floor by more than 5% of a block's height | The ball knocks the tower down, and everything comes to rest within 30 seconds | Let go, slow motion, start again and dragging the ball all work |
 
 The builds were made by Claude Opus 5.6. The checking scripts were written with Claude too, so the numbers are measured by code wherever they can be, and you can run every page yourself.
+
+**One change, before any result was opened or marked.** On the first start my own settings refused every browser command, so Claude couldn't do the "check your own work" line. I stopped at build 2, gave all five the same small browser tool (`inputs/look.mjs`), added one sentence about it to the shared prompt, and started again from build 1. The marks above didn't change.
