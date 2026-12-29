@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop sales 2025</title>
+<style>
+:root{
+  color-scheme:light;
+  --page:#f1f5f4; --ink:#10292a; --soft:#4d6464; --line:#cbd7d5;
+  --bar:#4f9a92; --bar-top:#0c5a57; --track:#dfe8e6;
+  --band:#0b3b3c; --band-ink:#fff; --band-soft:#b5d0cd; --band-line:#4d7c7b;
+  --mark:#ffd166; --mark-ink:#10292a;
+}
+@media (prefers-color-scheme:dark){:root{
+  color-scheme:dark;
+  --page:#0d1919; --ink:#e8f1ef; --soft:#a2b8b5; --line:#2d4242;
+  --bar:#3d857e; --bar-top:#8fdccf; --track:#1c2d2d;
+  --band:#0a2f30;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+h1,h2,h3,p{margin:0}
+h2{font-size:1.15rem;line-height:1.3}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+main :focus-visible{outline-color:var(--bar-top)}
+
+header{background:var(--band);color:var(--band-ink);padding:16px 0 20px}
+h1{font-size:1rem;font-weight:600;color:var(--band-soft)}
+.filter{display:flex;flex-wrap:wrap;gap:8px;border:0;margin:0;padding:0}
+.filter button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--band-line);background:none;cursor:pointer}
+.filter button:hover{border-color:#fff}
+.filter button[aria-pressed=true]{background:var(--mark);border-color:var(--mark);color:var(--mark-ink);font-weight:600}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 24px}
+.headline{display:grid;grid-template-columns:auto 1fr;gap:4px 48px;align-items:end;margin-top:12px}
+.total b{display:block;font-size:clamp(3.6rem,9vw,5.4rem);line-height:1;font-weight:700;letter-spacing:-.03em;margin-bottom:10px}
+.total span{color:var(--band-soft)}
+.say{font-size:1.2rem;line-height:1.4;max-width:44ch;text-wrap:pretty}
+.sums{color:var(--band-soft);margin-top:6px}
+
+main.wrap{padding-top:26px;padding-bottom:48px}
+.charts{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:48px}
+.read{color:var(--soft);font-size:.94rem;min-height:1.45em;margin-top:2px}
+.cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin-top:10px}
+.col{border:0;background:none;padding:0;cursor:pointer;display:block;border-radius:6px;min-width:0}
+.col:hover,.col.on{background:var(--track)}
+.plot{display:block;position:relative;height:236px;margin-top:24px}
+.plot i{position:absolute;left:50%;width:min(62%,38px);transform:translateX(-50%);background:var(--bar);border-radius:4px 4px 0 0;transition:height .25s,bottom .25s}
+.plot i.neg{border-radius:0 0 4px 4px}
+.best .plot i{background:var(--bar-top)}
+.plot u{position:absolute;left:0;right:0;height:1px;background:var(--soft)}
+.plot em{position:absolute;left:0;right:0;text-align:center;font-style:normal;font-size:.88rem;line-height:1.4;padding-bottom:3px;transition:bottom .25s}
+.best em{font-weight:700}
+.mon{display:block;text-align:center;font-size:.88rem;color:var(--soft);padding:6px 0 8px}
+.best .mon{color:var(--ink);font-weight:700}
+.prod{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:18px}
+.prod .row{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.prod .bar{height:18px;margin:4px 0;border-left:1px solid var(--soft)}
+.prod .bar i{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0}
+.prod li.first .bar i{background:var(--bar-top)}
+.prod small{font-size:.88rem;color:var(--soft)}
+[hidden]{display:none!important}
+
+details summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+summary::-webkit-details-marker{display:none}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.94rem}
+th,td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);font-weight:400}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--soft)}
+tfoot th,tfoot td{font-weight:700;border-bottom:0}
+.tbl{max-width:640px}
+
+.file{margin-top:28px;border-top:1px solid var(--line);padding-top:24px}
+.file>p{color:var(--soft);max-width:68ch;margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px 48px;margin-top:20px}
+.two h3{font-size:1rem;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.item{padding:12px 0 6px;border-bottom:1px solid var(--line)}
+.item strong{display:block}
+.item p{max-width:60ch}
+.item details{font-size:.94rem}
+.item ul{margin:0 0 10px;padding-left:18px;color:var(--soft);overflow-wrap:anywhere;white-space:pre-wrap}
+
+@media (max-width:820px){
+  .wrap{padding:0 16px}
+  .headline{grid-template-columns:1fr;gap:12px}
+  .say{font-size:1.08rem}
+  .charts,.two{grid-template-columns:minmax(0,1fr);gap:32px}
+  .plot{height:170px}
+}
+@media (max-width:520px){
+  .cols{margin-left:-6px;margin-right:-6px}
+  .plot em,.mon{font-size:.75rem}
+  .filter{gap:6px}
+  .filter button{padding:0 11px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <h1>Shop sales, January to December 2025</h1>
+    <div class="filter" id="filter" role="group" aria-label="Filter by product. You can pick more than one."></div>
+  </div>
+  <div class="headline" aria-live="polite">
+    <p class="total"><b id="total"></b><span id="totalLabel"></span></p>
+    <div><p class="say" id="say"></p><p class="sums" id="sums"></p></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <noscript>This page needs JavaScript turned on to add up the orders.</noscript>
+  <div class="charts">
+    <section aria-labelledby="hm">
+      <h2 id="hm">Sales by month, after refunds</h2>
+      <p class="read" id="read" aria-live="polite"></p>
+      <div class="cols" id="cols"></div>
+      <details class="tbl"><summary>See the months as a table</summary>
+        <table><thead><tr><th scope="col">Month</th><th scope="col">Orders</th><th scope="col">Sold</th><th scope="col">Refunded</th><th scope="col">After refunds</th></tr></thead><tbody id="tb"></tbody><tfoot id="tf"></tfoot></table>
+      </details>
+    </section>
+    <section aria-labelledby="hp">
+      <h2 id="hp">Sales by product, after refunds</h2>
+      <p class="read" id="pread"></p>
+      <ul class="prod" id="prod"></ul>
+    </section>
+  </div>
+
+  <section class="file" aria-labelledby="hf">
+    <h2 id="hf">What was wrong in the file</h2>
+    <p id="fileSum"></p>
+    <div class="two">
+      <div><h3>Fixed</h3><div id="fixed"></div></div>
+      <div><h3>Left as it was, for you to check</h3><div id="left"></div></div>
+    </div>
+  </section>
+</main>
+
+<!-- orders.csv exactly as it was given. The cleaning happens in the script below. -->
+<script type="text/plain" id="csv">order_id,date,product,quantity,amount
+1001,2025-01-01,Notebook,3,27
+1002,2025-01-02,Water bottle,3,54
+1003,2025-01-06,Water bottle,1,18
+1004,2025-01-08,Notebook,1,9
+1005,2025-01-09,Water bottle,2,36
+1006,2025-01-12,Backpack,1,64
+1007,2025-01-12,Water bottle,1,18
+1008,2025-01-13,Backpack,3,192
+1009,2025-01-13,Water bottle,2,36
+1008,2025-01-13,Backpack,3,192
+1010,2025-01-15,Water bottle,3,54
+1011,16/01/2025,Notebook,3,27
+1012,2025-01-16,Desk lamp,1,38
+1013,2025-01-20,Water bottle,2,36
+1014,2025-01-21,Water bottle,2,36
+1015,2025-01-23,Notebook,1,9
+1016,2025-01-23,Water bottle,2,36
+1017,2025-01-25,Desk lamp,2,76
+1018,2025-01-27,Notebook,1,9
+1019,2025-02-03,Water bottle,2,36
+1020,2025-02-04,Water bottle,3,54
+1021,2025-02-09,Water bottle,3,54
+1022,2025-02-09,Notebook,3,27
+1023,2025-02-10,Water bottle,1,18
+1024,2025-02-10,Notebook,1,9
+1025,2025-02-14,Notebook,3,27
+1026,2025-02-14,Notebook,1,9
+1027,16/02/2025,Notebook,1,9
+1028,2025-02-18,Backpack,1,64
+1029,2025-02-19,Notebook,2,18
+1030,2025-02-20,desk lamp ,3,114
+1031,2025-02-20,Desk lamp,1,38
+1032,2025-02-21,Water bottle,1,18
+1033,2025-02-22,Notebook,1,9
+1034,2025-02-22,Notebook,3,27
+1035,2025-02-23,Water bottle,2,36
+1036,2025-02-28,Water bottle,1,18
+1037,2025-02-28,Notebook,2,18
+1038,2025-03-01,Notebook,1,9
+1039,2025-03-01,water bottle ,2,36
+1040,2025-03-04,Notebook,2,18
+1041,2025-03-05,Notebook,1,9
+1042,2025-03-06,Backpack,1,64
+1043,2025-03-09,Notebook,3,27
+1044,2025-03-10,Water bottle,1,18
+1045,2025-03-10,Notebook,2,18
+1046,2025-03-11,Backpack,1,64
+1047,2025-03-11,Water bottle,3,54
+1048,2025-03-12,Backpack,2,128
+1049,2025-03-12,Backpack,1,64
+1050,2025-03-14,Desk lamp,1,38
+1049,2025-03-12,Backpack,1,64
+1051,2025-03-17,Notebook,1,9
+1052,2025-03-19,Desk lamp,3,114
+1053,2025-03-20,Backpack,1,64
+1054,2025-03-21,NOTEBOOK,2,18
+1055,2025-03-21,Backpack,1,64
+1056,2025-03-22,Notebook,3,27
+1057,2025-03-25,Notebook,1,9
+1058,2025-03-26,Notebook,3,27
+1059,2025-03-28,Notebook,1,9
+1060,2025-03-28,Notebook,2,18
+1061,2025-04-03,Water bottle,1,18
+1062,2025-04-05,Backpack,3,192
+1063,2025-04-06,Notebook,3,27
+1064,2025-04-07,Desk lamp,3,114
+1065,2025-04-08,Notebook,1,9
+1066,2025-04-10,Water bottle,1,18
+1067,2025-04-19,Notebook,1,9
+1068,20/04/2025,Backpack,1,64
+1069,2025-04-21,Notebook,2,18
+1070,2025-04-22,NOTEBOOK,1,9
+1071,2025-04-26,Water bottle,2,36
+1072,2025-04-26,Notebook,1,9
+1073,2025-04-26,Water bottle,1,18
+1074,2025-04-26,Water bottle,1,18
+1075,2025-04-26,Notebook,3,27
+1076,2025-05-02,Notebook,2,18
+1077,2025-05-02,Notebook,1,9
+1078,2025-05-02,Desk lamp,1,38
+1224,2025-05-03,Notebook,1,-9
+1079,2025-05-07,Water bottle,1,18
+1080,2025-05-07,Desk lamp,3,114
+1218,2025-05-08,Desk lamp,3,-114
+1081,2025-05-09,Desk lamp,1,38
+1082,2025-05-10,Notebook,2,18
+1083,2025-05-10,Water bottle,3,54
+1084,2025-05-10,Desk lamp,3,114
+1085,2025-05-10,Desk lamp,3,114
+1086,2025-05-12,Water bottle,1,18
+1087,2025-05-16,Water bottle,3,54
+1088,2025-05-17,Desk lamp,3,114
+1089,2025-05-17,Notebook,1,9
+1090,2025-05-18,desk lamp ,1,38
+1091,2025-05-19,Water bottle,2,36
+1092,2025-05-20,Notebook,1,9
+1093,2025-05-24,Desk lamp,2,76
+1094,2025-05-28,Notebook,1,9
+1095,2025-06-01,Desk lamp,3,114
+1096,2025-06-02,Backpack,2,128
+1097,2025-06-02,Desk lamp,1,38
+1098,2025-06-09,Water bottle,1,18
+1099,2025-06-11,Notebook,1,9
+1100,2025-06-12,Notebook,1,9
+1101,2025-06-14,Backpack,3,192
+1102,2025-06-14,Notebook,1,9
+1103,2025-06-16,Desk lamp,1,38
+1104,2025-06-17,Water bottle,3,54
+1105,2025-06-21,Desk lamp,2,76
+1106,25/06/2025,Desk lamp,1,38
+1107,2025-06-25,Water bottle,1,18
+1108,2025-06-26,Desk lamp,1,38
+1109,2025-06-26,Water bottle,2,36
+1110,2025-06-28,Desk lamp,1,38
+1111,2025-07-03,Notebook,3,27
+1112,2025-07-04,Notebook,3,27
+1113,2025-07-11,Desk lamp,1,38
+1114,2025-07-12,Notebook,1,9
+1115,2025-07-12,Water bottle,1,18
+1116,2025-07-13,Notebook,3,27
+1117,2025-07-14,Backpack,1,64
+1118,2025-07-14,Water bottle,1,18
+1119,2025-07-15,Water bottle,2,36
+1120,2025-07-15,Water bottle,1,18
+1121,16/07/2025,Water bottle,1,18
+1122,2025-07-18,Desk lamp,1,38
+1123,2025-07-20,Backpack,1,64
+1124,2025-07-24,Notebook,1,9
+1124,2025-07-24,Notebook,1,9
+1125,2025-07-26,Notebook,3,27
+1126,26/07/2025,Backpack,3,192
+1127,2025-09-02,Notebook,2,18
+1128,2025-09-02,Notebook,1,9
+1220,2025-09-03,Notebook,1,-9
+1129,2025-09-04,Notebook,3,27
+1130,2025-09-04,Notebook,1,9
+1131,2025-09-06,Backpack,2,128
+1132,2025-09-08,Notebook,1,9
+1133,2025-09-09, Backpack,2,128
+1134,2025-09-12,Notebook,2,18
+1135,13/09/2025,Notebook,1,9
+1136,2025-09-15,water bottle ,1,18
+1221,2025-09-16,Water bottle,1,-18
+1137,2025-09-17,Water bottle,3,54
+1138,18/09/2025,Notebook,1,9
+1139,2025-09-19,Backpack,1,64
+1140,2025-09-27,Water bottle,1,18
+1141,27/09/2025,Desk lamp,2,76
+1142,2025-09-28,Water bottle,1,18
+1143,2025-09-28,Desk lamp,1,38
+1216,2025-09-29,Water bottle,1,-18
+1144,2025-10-01,Water bottle,1,18
+1145,2025-10-01,Water bottle,3,54
+1146,2025-10-05,Water bottle,2,36
+1147,2025-10-05,Water bottle,1,18
+1148,2025-10-05,Notebook,1,9
+1149,2025-10-06,Backpack,1,64
+1150,2025-10-07,Notebook,2,18
+1151,2025-10-08,Notebook,1,9
+1152,2025-10-08,Desk lamp,1,38
+1217,2025-10-08,Notebook,2,-18
+1153,2025-10-09,Water bottle,3,54
+1154,2025-10-14,Water bottle,1,18
+1155,2025-10-14,Notebook,1,9
+1156,2025-10-15,Water bottle,1,18
+1157,2025-10-19,Notebook,2,18
+1154,2025-10-14,Water bottle,1,18
+1158,2025-10-19,Backpack,2,128
+1159,2025-10-20,Notebook,2,18
+1160,21/10/2025,Water bottle,1,18
+1161,2025-10-22,Backpack,3,192
+1162,2025-10-23,Desk lamp,2,76
+1163,2025-10-23,Water bottle,2,36
+1219,2025-10-24,WATER BOTTLE,2,-36
+1163,2025-10-23,Water bottle,2,36
+1164,2025-10-25,Water bottle,3,54
+1165,2025-10-27,Desk lamp,2,76
+1166,2025-10-28,NOTEBOOK,1,9
+1167,2025-11-01,backpack ,1,64
+1168,2025-11-02,Notebook,1,9
+1169,2025-11-03,Water bottle,1,18
+1170,2025-11-04,Desk lamp,1,38
+1171,2025-11-04,Backpack,1,64
+1171,2025-11-04,Backpack,1,64
+1172,2025-11-04,Notebook,3,27
+1173,2025-11-05,Water bottle,1,18
+1174,2025-11-08,Water bottle,1,18
+1175,2025-11-09,Desk lamp,1,38
+1176,2025-11-10,Water bottle,2,36
+1177,2025-11-11,Desk lamp,1,38
+1222,2025-11-11,Water bottle,2,-36
+1178,2025-11-12,Backpack,3,192
+1179,2025-11-13,Notebook,2,18
+1180,2025-11-13,Notebook,2,18
+1181,2025-11-17,Notebook,2,18
+1182,2025-11-17,Water bottle,1,18
+1223,2025-11-18,Notebook,2,-18
+1183,2025-11-21,Notebook,1,9
+1184,2025-11-21,WATER BOTTLE,1,18
+1185,2025-11-22,Water bottle,1,18
+1186,2025-11-22,Water bottle,1,18
+1187,2025-11-22,Water bottle,1,18
+1188,22/11/2025,Desk lamp,1,38
+1189,24/11/2025,Desk lamp,1,38
+1190,2025-11-24,Notebook,3,27
+1187,2025-11-22,Water bottle,1,18
+1191,2025-12-01,Notebook,1,9
+1192,2025-12-04,Desk lamp,2,76
+1193,2025-12-05,Desk lamp,3,114
+1194,2025-12-05,Notebook,1,9
+1195,2025-12-06,Desk lamp,1,38
+1196,2025-12-06,Desk lamp,3,114
+1197,2025-12-09,Notebook,1,9
+1198,2025-12-11,Water bottle,2,36
+1199,2025-12-12, Notebook,3,27
+1200,2025-12-12,Notebook,1,9
+1201,2025-12-14,Water bottle,3,54
+1202,14/12/2025,Backpack,3,192
+1203,14/12/2025,Water bottle,2,36
+1204,2025-12-15,Notebook,1,9
+1205,2025-12-15,Water bottle,2,36
+1206,2025-12-17,Desk lamp,2,76
+1207,2025-12-19,Water bottle,1,18
+1208,2025-12-22,Notebook,1,9
+1209,2025-12-23,Notebook,1,9
+1210,2025-12-24,Notebook,3,27
+1211,2025-12-25,Desk lamp,1,38
+1212,26/12/2025,Backpack,2,128
+1213,2025-12-27,Backpack,2,128
+1214,2025-12-28,Notebook,1,9
+1215,2025-12-28,Notebook,1,9
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fmt = n => (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('en-US');
+const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+const sum = (a, f = r => r.amount) => a.reduce((t, r) => t + f(r), 0);
+const many = (n, one, more) => fmt(n) + ' ' + (n === 1 ? one : more);
+
+/* ---------- read and clean ---------- */
+const seen = new Map();
+const rows = $('csv').textContent.trim().split(/\r?\n/).slice(1).map((raw, i) => {
+  const [id, date, product, qty, amount] = raw.split(',');
+  const r = { raw, line: i + 2, id: id.trim(), qty: +qty, amount: +amount };
+  // Names: ignore stray spaces and capitals
+  const t = product.trim().toLowerCase();
+  r.product = t[0].toUpperCase() + t.slice(1);
+  r.nameFixed = r.product !== product;
+  // Dates: 16/02/2025 becomes 2025-02-16
+  const dm = date.trim().match(/^(\d\d)\/(\d\d)\/(\d{4})$/);
+  r.date = dm ? `${dm[3]}-${dm[2]}-${dm[1]}` : date.trim();
+  r.dateFixed = !!dm;
+  r.month = +r.date.slice(5, 7) - 1;
+  // Repeats: same order number AND everything else the same
+  const key = [r.id, r.date, r.product, r.qty, r.amount].join('|');
+  r.repeatOf = seen.get(key) || 0;
+  if (!r.repeatOf) seen.set(key, r.line);
+  return r;
+});
+const clean = rows.filter(r => !r.repeatOf);
+const shopTotal = sum(clean);
+// Different order numbers, everything else the same: kept
+const groups = {};
+clean.filter(r => r.amount > 0).forEach(r => (groups[[r.date, r.product, r.qty].join('|')] ||= []).push(r));
+const lookalikes = Object.values(groups).filter(g => g.length > 1);
+
+const products = [...new Set(clean.map(r => r.product))]
+  .map(name => ({ name, net: sum(clean.filter(r => r.product === name)) }))
+  .sort((a, b) => b.net - a.net);
+const names = products.map(p => p.name).sort();
+const topNet = products[0].net;
+
+/* ---------- build once ---------- */
+let picked = new Set();      // empty means every product
+let month = -1;              // month being pointed at
+
+const chips = ['All products', ...names].map((n, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.textContent = n;
+  b.onclick = () => {
+    if (!i) picked.clear();
+    else { picked.has(n) ? picked.delete(n) : picked.add(n); if (picked.size === names.length) picked.clear(); }
+    month = -1; draw();
+  };
+  $('filter').append(b);
+  return b;
+});
+const cols = MON.map((m, i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'col';
+  b.innerHTML = `<span class="plot"><i></i><u></u><em></em></span><span class="mon">${m.slice(0, 3)}</span>`;
+  b.onpointerenter = b.onfocus = b.onclick = () => { month = i; readout(); };
+  $('cols').append(b);
+  return b;
+});
+$('cols').onpointerleave = e => { if (e.pointerType === 'mouse') { month = -1; readout(); } };
+const items = products.map(p => {
+  const li = document.createElement('li');
+  li.innerHTML = `<div class="row"><span>${p.name}</span><span class="v"></span></div><div class="bar"><i></i></div><small></small>`;
+  $('prod').append(li);
+  return li;
+});
+
+/* ---------- redraw on every filter change ---------- */
+let byMonth = [];
+const stats = a => {
+  const s = a.filter(r => r.amount > 0), b = a.filter(r => r.amount < 0);
+  return { orders: s.length, sold: sum(s), refunds: b.length, back: sum(b), net: sum(a), units: sum(s, r => r.qty) };
+};
+function readout() {
+  cols.forEach((c, i) => c.classList.toggle('on', i === month));
+  if (month < 0) { $('read').textContent = 'Point at or tap a month for its detail.'; return; }
+  const s = byMonth[month];
+  $('read').textContent = !s.orders && !s.refunds ? `${MON[month]}: nothing in the file.`
+    : `${MON[month]}: ${many(s.orders, 'order', 'orders')}, ${fmt(s.sold)} sold, ${s.back ? fmt(-s.back) + ' refunded' : 'no refunds'}.`;
+}
+function item(title, text, lines) {
+  return `<div class="item"><strong>${title}</strong><p>${text}</p>` +
+    (lines && lines.length ? `<details><summary>Show the rows</summary><ul>${lines.map(l => `<li>${l}</li>`).join('')}</ul></details>` : '') + '</div>';
+}
+function draw() {
+  const on = n => !picked.size || picked.has(n);
+  const who = names.filter(n => picked.has(n));
+  const label = who.length ? list(who) : 'all products';
+  const mine = clean.filter(r => on(r.product));
+  const all = stats(mine);
+  byMonth = MON.map((_, i) => stats(mine.filter(r => r.month === i)));
+
+  chips.forEach((b, i) => b.setAttribute('aria-pressed', i ? picked.has(names[i - 1]) : !picked.size));
+
+  // Headline
+  const nets = byMonth.map(m => m.net), hi = Math.max(...nets);
+  const best = MON.filter((_, i) => nets[i] === hi);
+  const empty = MON.filter((_, i) => !byMonth[i].orders);
+  const shown = products.filter(p => on(p.name));
+  $('total').textContent = fmt(all.net);
+  $('totalLabel').textContent = `total sales after refunds, ${label}`;
+  const lead = shown.length > 1
+    ? `${shown[0].name} brought in the most: ${fmt(shown[0].net)}, or ${Math.round(shown[0].net / all.net * 100)}% of ${who.length ? 'these sales' : 'sales'}.`
+    : `${shown[0].name} made ${Math.round(all.net / shopTotal * 100)}% of the shop’s sales.`;
+  $('say').textContent = `${lead} The best ${best.length > 1 ? 'months were' : 'month was'} ${list(best)}, at ${fmt(hi)}${best.length > 1 ? ' each' : ''}. ${list(empty)} ${empty.length > 1 ? 'have' : 'has'} no orders.`;
+  $('sums').textContent = `${many(all.orders, 'order', 'orders')} sold for ${fmt(all.sold)}, ` +
+    (all.refunds ? `minus ${many(all.refunds, 'refund', 'refunds')} worth ${fmt(-all.back)}.` : 'with no refunds.');
+
+  // Months
+  const lo = Math.min(0, ...nets), span = hi - lo || 1, zero = -lo / span * 100;
+  cols.forEach((c, i) => {
+    const n = nets[i], h = Math.abs(n) / span * 100, [bar, base, val] = c.firstChild.children;
+    c.classList.toggle('best', n === hi);
+    bar.style.height = h + '%'; bar.style.bottom = (n < 0 ? zero - h : zero) + '%';
+    bar.classList.toggle('neg', n < 0);
+    base.style.bottom = zero + '%';
+    val.style.bottom = zero + Math.max(0, n) / span * 100 + '%';
+    val.textContent = fmt(n);
+    c.setAttribute('aria-label', `${MON[i]}, ${fmt(n)} after refunds`);
+  });
+  readout();
+  const cells = s => `<td>${fmt(s.orders)}</td><td>${fmt(s.sold)}</td><td>${fmt(s.back)}</td><td>${fmt(s.net)}</td>`;
+  $('tb').innerHTML = byMonth.map((s, i) => `<tr><th scope="row">${MON[i]}</th>${cells(s)}</tr>`).join('');
+  $('tf').innerHTML = `<tr><th scope="row">Year</th>${cells(all)}</tr>`;
+
+  // Products
+  $('pread').textContent = shown.length > 1 ? 'Biggest first.' : `Only ${shown[0].name} is picked. Pick another to compare.`;
+  items.forEach((li, i) => {
+    const p = products[i];
+    li.hidden = !on(p.name);
+    li.classList.toggle('first', p === shown[0]);
+    const s = stats(clean.filter(r => r.product === p.name));
+    li.querySelector('.v').textContent = fmt(p.net);
+    li.querySelector('.bar i').style.width = p.net / topNet * 100 + '%';
+    li.querySelector('small').textContent = `${many(s.units, 'item', 'items')} sold, ${s.back ? fmt(-s.back) + ' refunded' : 'no refunds'}`;
+  });
+
+  // File notes
+  const raw = rows.filter(r => on(r.product));
+  const rep = raw.filter(r => r.repeatOf), dat = raw.filter(r => r.dateFixed), nam = raw.filter(r => r.nameFixed);
+  const ref = mine.filter(r => r.amount < 0), alike = lookalikes.filter(g => on(g[0].product));
+  const none = `None for ${label}.`;
+  $('fileSum').textContent = `The file has ${many(raw.length, 'row', 'rows')} for ${label}. ` +
+    (rep.length ? `After taking out ${many(rep.length, 'repeat', 'repeats')}, ${fmt(mine.length)} are counted here.` : 'All of them are counted here.') +
+    ' The file does not name a currency, so amounts are shown as plain numbers.';
+  $('fixed').innerHTML =
+    item('Orders entered twice: ' + rep.length, rep.length
+      ? `The same order number, date, product, quantity and amount appeared a second time. The first copy is kept and the second is not counted. Counting them would have made the total ${fmt(sum(rep))} too high.` : none,
+      rep.map(r => `Line ${r.line} repeats line ${r.repeatOf}: ${r.raw}`)) +
+    item('Dates typed another way: ' + dat.length, dat.length
+      ? 'Most dates look like 2025-02-16, but these look like 16/02/2025. They are read as day first. The first number is always above 12, so it cannot be a month.' : none,
+      dat.map(r => `Line ${r.line}: ${r.raw.split(',')[1]} read as ${r.date}`)) +
+    item('Product names typed differently: ' + nam.length, nam.length
+      ? 'Stray spaces and capital letters would have split one product into several. They are joined under one name.' : none,
+      nam.map(r => `Line ${r.line}: “${r.raw.split(',')[2]}” read as ${r.product}`));
+  $('left').innerHTML =
+    item('August is empty', 'There is not one order or refund in August, for any product. Order numbers carry straight on from July to September, so none looks deleted. The file does not say why. If the shop was open, those sales are missing from this page.') +
+    item('Refunds: ' + ref.length, ref.length
+      ? 'Negative amounts are treated as real refunds and taken off in the month the refund is dated. The file does not say which order each one belongs to.' : none,
+      ref.map(r => `Line ${r.line}: ${r.date}, ${r.product}, ${fmt(r.amount)}`)) +
+    item('Orders that look alike: ' + many(alike.length, 'set', 'sets'), alike.length
+      ? 'Same day, product and quantity, but different order numbers. These could be separate customers, so all are counted.' : none,
+      alike.map(g => `Orders ${list(g.map(r => r.id))}: ${g[0].date}, ${g[0].product}, ${fmt(g[0].amount)} each`));
+}
+draw();
+</script>
+</body>
+</html>

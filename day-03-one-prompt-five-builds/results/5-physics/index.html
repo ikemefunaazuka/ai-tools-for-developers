@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wrecking ball</title>
+<style>
+  :root { --ink:#1d2c36; --floor:#263843; --paper:#f3f6f5; --go:#f6b92b; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; overflow:hidden; background:var(--floor); color:var(--paper);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",sans-serif; }
+  canvas { position:fixed; left:0; top:0; display:block; width:100%; height:100%; touch-action:none; }
+  canvas:focus-visible { outline:3px solid var(--go); outline-offset:-3px; }
+  #panel { position:fixed; left:0; right:0; bottom:0; display:flex; align-items:center; gap:14px 28px;
+    padding:16px max(24px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left)); }
+  #words { flex:1; min-width:0; }
+  h1 { margin:0; font-size:20px; line-height:1.2; font-weight:700; }
+  #status { margin:3px 0 0; font-size:16px; line-height:1.35; color:#cbd8dd; }
+  #buttons { display:flex; gap:10px; }
+  button { font-family:inherit; font-size:16px; font-weight:600; line-height:1; min-height:48px; padding:0 20px; border-radius:6px; cursor:pointer;
+    border:2px solid #6f8794; background:transparent; color:var(--paper); white-space:nowrap; touch-action:manipulation; }
+  button:hover { border-color:var(--paper); }
+  button:active { transform:translateY(1px); }
+  button:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+  #go { background:var(--go); border-color:var(--go); color:#1b1503; }
+  #go:hover { background:#ffca4d; border-color:#ffca4d; }
+  #go[aria-disabled=true] { background:#3a4d58; border-color:#3a4d58; color:#a9bac2; cursor:default; transform:none; }
+  #slow[aria-pressed=true] { background:var(--paper); border-color:var(--paper); color:var(--ink); }
+  @media (max-width:760px) and (orientation:portrait) {
+    #panel { flex-direction:column; align-items:stretch; padding-left:16px; padding-right:16px; padding-bottom:calc(24px + env(safe-area-inset-bottom)); }
+    #words { position:fixed; top:calc(20px + env(safe-area-inset-top)); left:16px; right:16px; color:var(--ink); pointer-events:none; }
+    h1 { font-size:30px; }
+    #status { min-height:2.7em; margin-top:6px; font-size:17px; color:#2b3f4b; }
+    #buttons { display:grid; grid-template-columns:1fr 1fr; }
+    #go { grid-column:1/-1; min-height:58px; font-size:18px; }
+    button { padding:0 8px; }
+  }
+  @media (max-height:480px) and (orientation:landscape) {
+    #panel { padding-top:8px; padding-bottom:calc(8px + env(safe-area-inset-bottom)); gap:14px; }
+    h1 { display:none; }
+    #status { font-size:14px; margin:0; }
+    button { min-height:44px; padding:0 14px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" role="img" aria-label="A wrecking ball hanging on a chain beside a tower of twelve wooden blocks. Before letting go, the left and right arrow keys move the ball."></canvas>
+<div id="panel">
+  <div id="words"><h1>Wrecking ball</h1><p id="status" role="status"></p></div>
+  <div id="buttons">
+    <button id="go" type="button">Let go</button>
+    <button id="slow" type="button" aria-pressed="false">Slow motion</button>
+    <button id="again" type="button">Start again</button>
+  </div>
+</div>
+
+<script id="physics">
+/* ---------- PHYSICS ----------
+   Rigid boxes, sequential impulses with warm starting, 480 steps a second.
+   y points down, the floor is y = 0. One unit is treated as a metre.
+   The ball and its chain are one body that can only turn about the pivot,
+   so the chain length cannot change: there is no other way for it to move. */
+const RIG = { pivotX:0, pivotY:-8.9, L:6.45, r:0.85, chainHalf:0.07, left:-7.4, right:8.6, minA:0.06, maxA:1.36, startA:1.1 };
+const DT = 1 / 480;
+
+function createSim(startAngle = RIG.startA) {
+  const G = 9.8, MARGIN = 0.02, SLOP = 0.002, ITER = 14;
+  const makeBox = (x, y, w, h) => {
+    const m = w * h;
+    return { x, y, a:0, vx:0, vy:0, w:0, bw:w, bh:h, im:1 / m, ii:12 / (m * (w * w + h * h)), rad:Math.hypot(w, h) / 2, mu:0.55, still:0, asleep:false };
+  };
+  const blocks = [];
+  const PW = 0.46, PH = 1.6, BW = 2.1, BH = 0.4, CX = 2.2;
+  for (let k = 0; k < 4; k++) {
+    const base = -k * (PH + BH);
+    blocks.push(makeBox(CX - 0.7, base - PH / 2, PW, PH), makeBox(CX + 0.7, base - PH / 2, PW, PH), makeBox(CX, base - PH - BH / 2, BW, BH));
+  }
+  const ballMass = 14;
+  const pend = { x:RIG.pivotX, y:RIG.pivotY, a:startAngle, vx:0, vy:0, w:0, im:0, ii:1 / (ballMass * RIG.L * RIG.L), mu:0.35, still:0, asleep:false };
+  const ground = { x:0, y:0, a:0, vx:0, vy:0, w:0, im:0, ii:0, mu:0.65 };
+  const bodies = [...blocks, pend];
+  bodies.forEach((b, i) => { b.i = i; });
+  let cache = new Map();
+
+  const boxShape = b => ({ x:b.x, y:b.y, c:Math.cos(b.a), s:Math.sin(b.a), hw:b.bw / 2, hh:b.bh / 2 });
+  const chainShape = () => {
+    const c = Math.cos(pend.a), s = Math.sin(pend.a), h = (RIG.L - RIG.r) / 2;
+    return { x:pend.x - s * h, y:pend.y + c * h, c, s, hw:RIG.chainHalf, hh:h };
+  };
+
+  // Separating-axis test, then clip the facing edges. Normals point from A to B.
+  function boxBox(A, B, out) {
+    const dx = B.x - A.x, dy = B.y - A.y;
+    const C = Math.abs(A.c * B.c + A.s * B.s), S = Math.abs(A.c * B.s - A.s * B.c);
+    const seps = [
+      Math.abs(dx * A.c + dy * A.s) - A.hw - B.hw * C - B.hh * S,
+      Math.abs(-dx * A.s + dy * A.c) - A.hh - B.hw * S - B.hh * C,
+      Math.abs(dx * B.c + dy * B.s) - B.hw - A.hw * C - A.hh * S,
+      Math.abs(-dx * B.s + dy * B.c) - B.hh - A.hw * S - A.hh * C ];
+    let best = 0;
+    for (let i = 0; i < 4; i++) {
+      if (seps[i] > MARGIN) return;
+      if (seps[i] > seps[best] + 0.0005) best = i;
+    }
+    const R = best < 2 ? A : B, I = best < 2 ? B : A, onX = best % 2 === 0;
+    let nx = onX ? R.c : -R.s, ny = onX ? R.s : R.c;
+    const sg = (I.x - R.x) * nx + (I.y - R.y) * ny < 0 ? -1 : 1;
+    nx *= sg; ny *= sg;
+    const reach = onX ? R.hw : R.hh, half = onX ? R.hh : R.hw, tx = -ny, ty = nx;
+    const u = nx * I.c + ny * I.s, v = -nx * I.s + ny * I.c;
+    let p, q, face;                                   // the edge of I that faces R
+    const at = (lx, ly) => [I.x + lx * I.c - ly * I.s, I.y + lx * I.s + ly * I.c];
+    if (Math.abs(u) > Math.abs(v)) { const e = u > 0 ? -1 : 1; face = e > 0 ? 0 : 1; p = at(e * I.hw, -I.hh); q = at(e * I.hw, I.hh); }
+    else { const e = v > 0 ? -1 : 1; face = e > 0 ? 2 : 3; p = at(-I.hw, e * I.hh); q = at(I.hw, e * I.hh); }
+    const tp = (p[0] - R.x) * tx + (p[1] - R.y) * ty, tq = (q[0] - R.x) * tx + (q[1] - R.y) * ty, d = tq - tp;
+    if (Math.max(tp, tq) < -half || Math.min(tp, tq) > half) return;
+    const flip = best < 2 ? 1 : -1;
+    for (let k = 0; k < 2; k++) {
+      const t = k ? tq : tp, cl = Math.max(-half, Math.min(half, t));
+      const f = Math.abs(d) < 1e-9 ? k : (cl - tp) / d;
+      const x = p[0] + (q[0] - p[0]) * f, y = p[1] + (q[1] - p[1]) * f;
+      const sep = (x - R.x) * nx + (y - R.y) * ny - reach;
+      if (sep <= MARGIN) out.push({ x:x - nx * sep / 2, y:y - ny * sep / 2, nx:nx * flip, ny:ny * flip, sep, id:(best * 2 + (sg > 0 ? 1 : 0)) * 8 + face * 2 + k });
+    }
+  }
+  function ballBox(b, out) {
+    const cx = pend.x - Math.sin(pend.a) * RIG.L, cy = pend.y + Math.cos(pend.a) * RIG.L;
+    const c = Math.cos(b.a), s = Math.sin(b.a), dx = cx - b.x, dy = cy - b.y;
+    const lx = dx * c + dy * s, ly = -dx * s + dy * c, hw = b.bw / 2, hh = b.bh / 2;
+    let px = Math.max(-hw, Math.min(hw, lx)), py = Math.max(-hh, Math.min(hh, ly)), mx, my, sep;
+    if (px === lx && py === ly) {                     // centre is inside the block
+      if (hw - Math.abs(lx) < hh - Math.abs(ly)) { mx = lx < 0 ? 1 : -1; my = 0; px = -mx * hw; sep = -(hw - Math.abs(lx)) - RIG.r; }
+      else { mx = 0; my = ly < 0 ? 1 : -1; py = -my * hh; sep = -(hh - Math.abs(ly)) - RIG.r; }
+    } else {
+      const d = Math.hypot(px - lx, py - ly); sep = d - RIG.r;
+      if (sep > MARGIN) return;
+      mx = (px - lx) / d; my = (py - ly) / d;
+    }
+    out.push({ x:b.x + px * c - py * s, y:b.y + px * s + py * c, nx:mx * c - my * s, ny:mx * s + my * c, sep, id:500 });
+  }
+  function planes(b, out) {                            // floor and the two legs of the frame
+    const c = Math.cos(b.a), s = Math.sin(b.a);
+    for (let k = 0; k < 4; k++) {
+      const lx = (k & 1 ? 1 : -1) * b.bw / 2, ly = (k & 2 ? 1 : -1) * b.bh / 2;
+      const x = b.x + lx * c - ly * s, y = b.y + lx * s + ly * c;
+      if (-y <= MARGIN) out.push({ x, y, nx:0, ny:-1, sep:-y, id:k });
+      if (x - RIG.left <= MARGIN) out.push({ x, y, nx:1, ny:0, sep:x - RIG.left, id:4 + k });
+      if (RIG.right - x <= MARGIN) out.push({ x, y, nx:-1, ny:0, sep:RIG.right - x, id:8 + k });
+    }
+  }
+  function eachPair(fn) {
+    const n = blocks.length;
+    for (let i = 0; i < n; i++) {
+      const b = blocks[i];
+      fn(ground, b, out => planes(b, out), 1000 + i);
+      fn(pend, b, out => { ballBox(b, out); boxBox(chainShape(), boxShape(b), out); }, 2000 + i);
+      for (let j = i + 1; j < n; j++) {
+        const o = blocks[j], r = b.rad + o.rad + MARGIN;
+        if ((b.x - o.x) ** 2 + (b.y - o.y) ** 2 < r * r) fn(b, o, out => boxBox(boxShape(b), boxShape(o), out), i * 16 + j);
+      }
+    }
+  }
+  const push = (A, B, c, px, py) => {
+    A.vx -= px * A.im; A.vy -= py * A.im; A.w -= (c.ax * py - c.ay * px) * A.ii;
+    B.vx += px * B.im; B.vy += py * B.im; B.w += (c.bx * py - c.by * px) * B.ii;
+  };
+
+  function step(allowSleep = true) {
+    const dt = DT, contacts = [];
+    eachPair((A, B, find, key) => {
+      const out = []; find(out);
+      for (const c of out) {
+        c.A = A; c.B = B; c.key = key * 1024 + c.id;
+        const old = cache.get(c.key); c.jn = old ? old.jn : 0; c.jt = old ? old.jt : 0;
+        contacts.push(c);
+      }
+    });
+    cache = new Map(contacts.map(c => [c.key, c]));
+
+    // Things that touch sleep together and wake together.
+    const root = bodies.map((_, i) => i), find = i => { while (root[i] !== i) i = root[i]; return i; };
+    for (const c of contacts) if (c.A !== ground) root[find(c.A.i)] = find(c.B.i);
+    const least = bodies.map(() => Infinity);
+    for (const b of bodies) { const r = find(b.i); least[r] = Math.min(least[r], b.still); }
+    for (const b of bodies) {
+      b.asleep = allowSleep && least[find(b.i)] > 0.5;
+      if (b.asleep) b.vx = b.vy = b.w = 0;
+      else if (b !== pend) b.vy += G * dt;
+      else {
+        b.w -= G / RIG.L * Math.sin(b.a) * dt;
+        b.w *= 1 - 0.3 * dt;                           // air
+        const f = 0.02 * dt; b.w = Math.abs(b.w) < f ? 0 : b.w - Math.sign(b.w) * f;   // rubbing at the pivot
+      }
+    }
+
+    const live = contacts.filter(c => !c.B.asleep);
+    for (const c of live) {
+      const { A, B, nx, ny } = c;
+      c.ax = c.x - A.x; c.ay = c.y - A.y; c.bx = c.x - B.x; c.by = c.y - B.y;
+      const an = c.ax * ny - c.ay * nx, bn = c.bx * ny - c.by * nx, at = c.ax * nx + c.ay * ny, bt = c.bx * nx + c.by * ny;
+      c.mn = 1 / (A.im + B.im + an * an * A.ii + bn * bn * B.ii);
+      c.mt = 1 / (A.im + B.im + at * at * A.ii + bt * bt * B.ii);
+      c.mu = Math.sqrt(A.mu * B.mu);
+      const vn = (B.vx - c.by * B.w - A.vx + c.ay * A.w) * nx + (B.vy + c.bx * B.w - A.vy - c.ax * A.w) * ny;
+      c.target = -Math.max(c.sep, 0) / dt;             // may close the gap, no further
+      if (vn < -0.8 && vn < c.target) c.target = -0.12 * vn;   // a small knock back on hard hits
+    }
+    for (const c of live) push(c.A, c.B, c, c.nx * c.jn - c.ny * c.jt, c.ny * c.jn + c.nx * c.jt);
+    for (let it = 0; it < ITER; it++) for (const c of live) {
+      const { A, B, nx, ny } = c, tx = -ny, ty = nx;
+      let rx = B.vx - c.by * B.w - A.vx + c.ay * A.w, ry = B.vy + c.bx * B.w - A.vy - c.ax * A.w;
+      const lim = c.mu * c.jn, jt = Math.max(-lim, Math.min(lim, c.jt - (rx * tx + ry * ty) * c.mt)), dj = jt - c.jt;
+      c.jt = jt; push(A, B, c, tx * dj, ty * dj);
+      rx = B.vx - c.by * B.w - A.vx + c.ay * A.w; ry = B.vy + c.bx * B.w - A.vy - c.ax * A.w;
+      const jn = Math.max(0, c.jn - (rx * nx + ry * ny - c.target) * c.mn), dn = jn - c.jn;
+      c.jn = jn; push(A, B, c, nx * dn, ny * dn);
+    }
+    for (const b of bodies) if (!b.asleep) { b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.w * dt; }
+
+    // Whatever overlap is left is moved apart directly, without adding speed.
+    for (let it = 0; it < 4; it++) eachPair((A, B, find) => {
+      if (B.asleep) return;
+      const out = []; find(out);
+      for (const c of out) {
+        if (c.sep > -SLOP) continue;
+        const ax = c.x - A.x, ay = c.y - A.y, bx = c.x - B.x, by = c.y - B.y;
+        const an = ax * c.ny - ay * c.nx, bn = bx * c.ny - by * c.nx;
+        const p = Math.min(0.05, -0.4 * (c.sep + SLOP)) / (A.im + B.im + an * an * A.ii + bn * bn * B.ii);
+        A.x -= c.nx * p * A.im; A.y -= c.ny * p * A.im; A.a -= an * p * A.ii;
+        B.x += c.nx * p * B.im; B.y += c.ny * p * B.im; B.a += bn * p * B.ii;
+      }
+    });
+    for (const b of bodies) {
+      const slow = b === pend
+        ? Math.abs(b.w) < 0.012 && (Math.abs(b.a) < 0.03 || contacts.some(c => c.A === pend))
+        : Math.hypot(b.vx, b.vy) < 0.04 && Math.abs(b.w) < 0.04;
+      b.still = slow ? b.still + dt : 0;
+    }
+  }
+  return { blocks, pend, step, get settled() { return bodies.every(b => b.asleep); } };
+}
+</script>
+
+<script>
+/* ---------- PAGE ---------- */
+const $ = id => document.getElementById(id);
+const canvas = $('c'), ctx = canvas.getContext('2d');
+const SLOW = 0.2;
+let sim, startA = RIG.startA, released = false, slow = false, done = false, bank = 0, last = 0, prev = [], home = [], drag = null;
+let view = { s:50, ox:0, oy:0, w:0, h:0, dpr:1 };
+
+const say = t => { if ($('status').textContent !== t) $('status').textContent = t; };
+const readyText = () => `Ball held at ${Math.round(startA * 180 / Math.PI)}°. Drag it to choose where it starts, then let go.`;
+const pose = () => [...sim.blocks, sim.pend].map(b => [b.x, b.y, b.a]);
+
+function reset() {
+  sim = createSim(startA); released = done = false; drag = null; bank = 0; prev = pose(); home = pose();
+  $('go').setAttribute('aria-disabled', 'false'); say(readyText()); draw();
+}
+function letGo() {
+  if (released) return;
+  released = true; drag = null; bank = 0;
+  $('go').setAttribute('aria-disabled', 'true'); say('The ball is swinging.');
+}
+function setStart(a) {
+  startA = Math.max(RIG.minA, Math.min(RIG.maxA, a));
+  sim.pend.a = startA; prev = pose(); say(readyText()); draw();
+}
+$('go').onclick = letGo;
+$('again').onclick = reset;
+$('slow').onclick = () => { slow = !slow; $('slow').setAttribute('aria-pressed', slow); };
+
+/* dragging: the ball follows the pointer round the arc the chain allows */
+const pointer = e => [(e.clientX - view.ox) / view.s, (e.clientY - view.oy) / view.s];
+const angleOf = ([x, y]) => Math.atan2(RIG.pivotX - x, y - RIG.pivotY);   // right of the pivot is always negative, so it stops short of the tower
+const overBall = p => {
+  const a = sim.pend.a, bx = RIG.pivotX - Math.sin(a) * RIG.L, by = RIG.pivotY + Math.cos(a) * RIG.L;
+  return Math.hypot(p[0] - bx, p[1] - by) < Math.max(RIG.r * 1.25, 32 / view.s);
+};
+canvas.addEventListener('pointerdown', e => {
+  const p = pointer(e);
+  if (drag || !overBall(p)) return;
+  if (released) { if (done) say('Press Start again to put the tower back, then drag the ball.'); return; }
+  drag = { id:e.pointerId, off:sim.pend.a - angleOf(p) };
+  try { canvas.setPointerCapture(e.pointerId); } catch {}
+  canvas.style.cursor = 'grabbing';
+});
+canvas.addEventListener('pointermove', e => {
+  if (drag && e.pointerId === drag.id) setStart(angleOf(pointer(e)) + drag.off);
+  else if (!drag) canvas.style.cursor = !released && overBall(pointer(e)) ? 'grab' : 'default';
+});
+for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, e => {
+  if (drag && e.pointerId === drag.id) { drag = null; canvas.style.cursor = 'default'; }
+});
+canvas.addEventListener('keydown', e => {
+  const d = e.key === 'ArrowLeft' ? 1 : e.key === 'ArrowRight' ? -1 : 0;
+  if (d && !released) { e.preventDefault(); setStart(startA + d * Math.PI / 90); }
+});
+
+/* fit the frame to the screen */
+function resize() {
+  const w = innerWidth, h = innerHeight, dpr = Math.min(3, devicePixelRatio || 1), words = $('words'),
+    head = getComputedStyle(words).position === 'fixed' ? words.offsetTop + words.offsetHeight : 0,   // phone: the words sit above the frame
+    room = h - $('panel').offsetHeight - 14 - head;
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  const wide = RIG.right - RIG.left + 1, tall = -RIG.pivotY + 1.1;
+  const s = Math.max(4, Math.min(w / wide, room / tall));
+  view = { s, w, h, dpr, ox:w / 2 - (RIG.left + RIG.right) / 2 * s, oy:head + tall * s + Math.max(0, room - tall * s) * 0.6 };
+  draw();
+}
+addEventListener('resize', resize);
+
+/* wood: each block gets its own tone and grain, worked out once */
+const TONES = ['#d9a466', '#cf9455', '#e2b47a', '#c98b4e'];
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const WOOD = Array.from({ length:12 }, (_, i) => ({
+  tone: TONES[(i * 7 + (i >> 1)) % 4],
+  lines: Array.from({ length:4 }, (_, k) => [(k + 0.7 + rnd() * 0.5) / 5 - 0.03, (rnd() - 0.5) * 0.1, (rnd() - 0.5) * 0.1])
+}));
+
+function draw() {
+  const now = pose(), f = released && !done ? bank / DT : 1;
+  const mix = now.map((n, i) => n.map((v, k) => prev[i][k] + (v - prev[i][k]) * f));
+  const a = mix[12][2], { s, ox, oy } = view;
+
+  // Everything here is in page pixels, the same pixels the canvas is drawn in.
+  const W = window.world = {
+    blocks: sim.blocks.map((b, i) => ({ x:ox + mix[i][0] * s, y:oy + mix[i][1] * s, angle:mix[i][2], w:b.bw * s, h:b.bh * s })),
+    ball: { x:ox + (RIG.pivotX - Math.sin(a) * RIG.L) * s, y:oy + (RIG.pivotY + Math.cos(a) * RIG.L) * s, r:RIG.r * s },
+    pivot: { x:ox + RIG.pivotX * s, y:oy + RIG.pivotY * s },
+    chain: RIG.L * s,
+    floor: oy
+  };
+
+  ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  ctx.fillStyle = '#a9c6d2'; ctx.fillRect(0, 0, view.w, view.h);
+  ctx.fillStyle = '#263843'; ctx.fillRect(0, W.floor, view.w, view.h);
+
+  // frame: the inside faces of the legs are where blocks stop
+  const X = x => ox + x * s, leg = 0.4 * s, top = oy + (RIG.pivotY - 0.75) * s;
+  ctx.fillStyle = '#38505e';
+  ctx.fillRect(X(RIG.left) - leg, top, leg, W.floor - top);
+  ctx.fillRect(X(RIG.right), top, leg, W.floor - top);
+  ctx.fillRect(X(RIG.left) - leg, top, X(RIG.right) - X(RIG.left) + 2 * leg, 0.45 * s);
+  ctx.beginPath();
+  ctx.moveTo(W.pivot.x - 0.5 * s, top + 0.4 * s); ctx.lineTo(W.pivot.x + 0.5 * s, top + 0.4 * s);
+  ctx.lineTo(W.pivot.x + 0.2 * s, W.pivot.y + 0.1 * s); ctx.lineTo(W.pivot.x - 0.2 * s, W.pivot.y + 0.1 * s); ctx.fill();
+
+  if (!released) {                                     // where the ball can be put
+    ctx.strokeStyle = 'rgba(29,44,54,.55)'; ctx.lineWidth = 2; ctx.setLineDash([2, 7]); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(W.pivot.x, W.pivot.y, W.chain, Math.PI / 2 + RIG.minA, Math.PI / 2 + RIG.maxA); ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  W.blocks.forEach((b, i) => {
+    const wood = WOOD[i], along = b.w > b.h, len = along ? b.w : b.h, thick = along ? b.h : b.w;
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.angle + (along ? 0 : Math.PI / 2));
+    ctx.beginPath(); ctx.rect(-len / 2, -thick / 2, len, thick); ctx.fillStyle = wood.tone; ctx.fill(); ctx.clip();
+    ctx.strokeStyle = 'rgba(110,62,22,.38)'; ctx.lineWidth = Math.max(0.7, 0.022 * s);
+    for (const [v, c1, c2] of wood.lines) {
+      const y = (v - 0.5) * thick; ctx.beginPath(); ctx.moveTo(-len / 2, y);
+      ctx.bezierCurveTo(-len / 6, y + c1 * s, len / 6, y + c2 * s, len / 2, y); ctx.stroke();
+    }
+    ctx.strokeStyle = '#7a4a20'; ctx.lineWidth = Math.max(1.6, 0.06 * s);   // clipped, so the edge stays inside the block
+    ctx.strokeRect(-len / 2, -thick / 2, len, thick);
+    ctx.restore();
+  });
+
+  // chain: a fixed number of links, seen face-on and edge-on in turn
+  const links = 23, gap = (W.chain - W.ball.r) / links;
+  ctx.save(); ctx.translate(W.pivot.x, W.pivot.y); ctx.rotate(a);
+  ctx.strokeStyle = ctx.fillStyle = '#1d2c36'; ctx.lineCap = 'round';
+  for (let i = 0; i < links; i++) {
+    const y = (i + 0.5) * gap;
+    ctx.beginPath();
+    if (i % 2) { ctx.lineWidth = 0.075 * s; ctx.moveTo(0, y - gap * 0.6); ctx.lineTo(0, y + gap * 0.6); }
+    else { ctx.lineWidth = 0.05 * s; ctx.ellipse(0, y, 0.075 * s, gap * 0.62, 0, 0, 7); }
+    ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(0, 0, 0.13 * s, 0, 7); ctx.fill();
+  ctx.restore();
+
+  const { x, y, r } = W.ball, g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.05, x, y, r);
+  g.addColorStop(0, '#7d8d97'); g.addColorStop(0.35, '#43525c'); g.addColorStop(1, '#172229');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+}
+
+function frame(t) {
+  const dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t;
+  if (released && !done) {
+    bank += dt * (slow ? SLOW : 1);
+    while (bank >= DT) { prev = pose(); sim.step(); bank -= DT; }
+    if (sim.settled) {
+      done = true;
+      const down = sim.blocks.filter((b, i) => b.y - home[i][1] > 0.3 || Math.abs(b.a) > 0.35).length;
+      say(down === 12 ? 'Everything has stopped. All 12 blocks came down.' : `Everything has stopped. ${down} of 12 blocks came down.`);
+    }
+    draw();
+  }
+  requestAnimationFrame(frame);
+}
+reset(); resize(); requestAnimationFrame(t => { last = t; frame(t); });
+</script>
+</body>
+</html>

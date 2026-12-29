@@ -7,6 +7,7 @@ behind each video.
 |---|---|---|
 | 1 | My Claude Code setup for web apps | [`day-01-claude-code-setup`](day-01-claude-code-setup) |
 | 2 | Taste Skill, taken apart: one prompt, three pages | [`day-02-taste-skill`](day-02-taste-skill) |
+| 3 | Claude Opus 5.6: one prompt, five builds, marked like an exam | [`day-03-one-prompt-five-builds`](day-03-one-prompt-five-builds) |
 
 Every topic has its own folder with its own README, so you can open just the one you're watching. I add more as the videos go out.
 

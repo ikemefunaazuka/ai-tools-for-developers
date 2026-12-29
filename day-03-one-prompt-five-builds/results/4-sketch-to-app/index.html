@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Split It</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f4fc4'/%3E%3Cpath d='M22 7 10 25' stroke='%23fff' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ground:#dfe7f3; --card:#fff; --field:#f3f6fb; --ink:#171d33; --soft:#56607a;
+  --line:#8590aa; --hair:#d5dceb; --pen:#1f4fc4; --on-pen:#fff; --pen-soft:#cfdcfb; --red:#b3261e;
+  --toast:#171d33; --on-toast:#fff; --toast-link:#a9c3ff;
+}
+@media (prefers-color-scheme:dark){:root{
+  --ground:#10141f; --card:#1a2031; --field:#232a3e; --ink:#eef1f9; --soft:#a5afc8;
+  --line:#6d7896; --hair:#303850; --pen:#2a59cf; --on-pen:#fff; --pen-soft:#d3dffc; --red:#ff9b92;
+  --toast:#eef1f9; --on-toast:#171d33; --toast-link:#1f4fc4;
+}}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{
+  background:var(--ground);color:var(--ink);min-height:100vh;
+  font:17px/1.4 ui-rounded,"SF Pro Rounded","Segoe UI Variable Text","Segoe UI",Roboto,system-ui,sans-serif;
+  padding:0 16px calc(32px + env(safe-area-inset-bottom));
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+@media (prefers-color-scheme:dark){:focus-visible{outline-color:#9dbaff}}
+.app{max-width:480px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px 0 12px}
+h1{font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.03em}
+.reset{min-height:44px;padding:0 4px;color:var(--soft);text-decoration:underline;text-underline-offset:3px;font-size:16px}
+.reset:hover{color:var(--ink)}
+.card{background:var(--card);border-radius:20px;padding:20px 16px}
+.block+.block{margin-top:22px}
+h2,.label{display:block;font-size:17px;font-weight:650;margin-bottom:8px}
+fieldset{border:0;padding:0;min-width:0}
+legend{padding:0}
+
+.money{display:flex;align-items:center;background:var(--field);border:1.5px solid var(--line);border-radius:12px;padding:0 14px}
+.money:focus-within{border-color:var(--pen);outline:3px solid var(--pen);outline-offset:-1px}
+.money span{color:var(--soft);font-size:26px;font-weight:600}
+.money input{flex:1;min-width:0;width:100%;height:60px;border:0;background:none;outline:none;padding:0 6px;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+input::placeholder{color:var(--soft);opacity:.75}
+.money.bad{border-color:var(--red)}
+.error{color:var(--red);font-size:15px;margin-top:6px}
+
+.tips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tips label{position:relative;cursor:pointer}
+.tips input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.tips span{display:grid;place-items:center;height:50px;border:1.5px solid var(--line);border-radius:12px;font-weight:650}
+.tips label:hover span{border-color:var(--ink)}
+.tips input:checked+span{background:var(--pen);border-color:var(--pen);color:var(--on-pen)}
+.tips input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.other{margin-top:10px;max-width:180px}
+.other input{height:50px;font-size:22px}
+.other span{font-size:20px}
+
+.hint{color:var(--soft);font-size:15px;margin:-6px 0 8px}
+.people{list-style:none;padding:0;display:grid;gap:8px}
+.person{display:flex;align-items:center;border:1.5px solid var(--hair);background:var(--field);border-radius:12px;min-height:64px;padding-right:2px}
+.who{flex:1;min-width:0;align-self:stretch;text-align:left;padding:8px 6px 8px 14px;border-radius:11px;display:flex;flex-direction:column;justify-content:center}
+.name{font-size:19px;font-weight:650;line-height:1.25;overflow-wrap:anywhere;max-width:100%}
+/* the pen stroke that crosses a name out */
+.name span{
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M1 14.5C18 10 30 15 48 12.5S80 10 99 11.5' fill='none' stroke='%23e0392d' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") no-repeat 0 55%/0 100%;
+  padding:0 5px;margin-left:-5px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size .25s ease-out;
+}
+.person.paid .name span{background-size:100% 100%}
+.person.paid .name{color:var(--soft)}
+.owes{font-size:16px;color:var(--soft);font-variant-numeric:tabular-nums}
+.owes b{color:var(--ink);font-weight:650}
+.person.paid .owes b{color:var(--soft)}
+.owes .diff{display:block;color:var(--red)}
+.steps{display:flex;align-items:center;flex:none}
+.steps output{min-width:26px;text-align:center;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.icon{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;flex:none}
+.icon svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;fill:none}
+.icon:hover:not(:disabled){background:var(--hair)}
+.icon:disabled{opacity:.3;cursor:default}
+.remove{color:var(--soft);width:36px}
+.remove svg{width:15px;height:15px}
+
+.add,.save{min-height:50px;border-radius:12px;font-weight:650;padding:0 18px}
+.add{margin-top:8px;border:1.5px solid var(--line)}
+.add:hover{border-color:var(--ink)}
+.adder{display:flex;gap:8px;margin-top:8px}
+.adder input{flex:1;min-width:0;height:50px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);padding:0 14px}
+.save{background:var(--pen);color:var(--on-pen)}
+
+.result{background:var(--pen);color:var(--on-pen);border-radius:20px;padding:20px;margin-top:12px}
+.result h2{margin:0}
+.big{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:12px;font-variant-numeric:tabular-nums}
+.big strong{font-size:60px;line-height:1.15;font-weight:800;letter-spacing:-.035em}
+.big.long strong{font-size:40px}
+.big span{font-size:19px;color:var(--pen-soft)}
+.sum{color:var(--pen-soft);font-size:16px;font-variant-numeric:tabular-nums}
+dl{margin-top:14px;border-top:1px solid #ffffff55;padding-top:12px;display:grid;gap:4px;font-variant-numeric:tabular-nums}
+dl div{display:flex;justify-content:space-between;gap:12px}
+dl .strong{font-weight:750}
+dl .left{border-top:1px solid #ffffff55;margin-top:8px;padding-top:10px;font-weight:750}
+dd{margin:0}
+
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--toast);color:var(--on-toast);border-radius:14px;padding:4px 6px 4px 18px;display:flex;align-items:center;gap:8px;box-shadow:0 8px 28px #0b102059}
+.toast span{overflow-wrap:anywhere}
+.toast button{min-height:44px;padding:0 12px;font-weight:700;color:var(--toast-link)}
+.warn{margin-top:12px;color:var(--red);font-size:15px}
+
+@media (min-width:860px){
+  .app{max-width:960px}
+  header{padding:40px 0 20px}
+  h1{font-size:44px}
+  .cols{display:grid;grid-template-columns:1fr 380px;gap:20px;align-items:start}
+  .card{padding:28px}
+  .result{margin:0;padding:28px;position:sticky;top:20px}
+}
+@media (max-width:350px){
+  body{padding-left:10px;padding-right:10px}
+  .card{padding:16px 12px}
+  .icon{width:40px}.remove{width:30px}.who{padding-left:10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Split It</h1>
+    <button class="reset" id="reset" type="button">Start over</button>
+  </header>
+  <main class="cols">
+    <div class="card">
+      <div class="block">
+        <label class="label" for="bill">Bill total</label>
+        <div class="money" id="billBox"><span aria-hidden="true">$</span><input id="bill" inputmode="decimal" autocomplete="off" placeholder="0.00" maxlength="16" aria-describedby="billError"></div>
+        <p class="error" id="billError" role="alert" hidden></p>
+      </div>
+      <fieldset class="block">
+        <legend class="label">Tip</legend>
+        <div class="tips" id="tips">
+          <label><input type="radio" name="tip" value="0"><span>0%</span></label>
+          <label><input type="radio" name="tip" value="10"><span>10%</span></label>
+          <label><input type="radio" name="tip" value="15"><span>15%</span></label>
+          <label><input type="radio" name="tip" value="other"><span>other</span></label>
+        </div>
+        <div id="otherRow" hidden>
+          <div class="money other" id="otherBox"><input id="other" inputmode="decimal" autocomplete="off" placeholder="0" maxlength="6" aria-label="Other tip, in percent" aria-describedby="otherError"><span aria-hidden="true">%</span></div>
+          <p class="error" id="otherError" role="alert" hidden></p>
+        </div>
+      </fieldset>
+      <section class="block" aria-labelledby="whoTitle">
+        <h2 id="whoTitle">Who is paying?</h2>
+        <p class="hint" id="hint"></p>
+        <ul class="people" id="people"></ul>
+        <button class="add" id="add" type="button">+ person</button>
+        <form class="adder" id="adder" hidden>
+          <input id="newName" maxlength="30" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Name" aria-label="Name of the new person">
+          <button class="save">Add</button>
+        </form>
+      </section>
+    </div>
+    <section class="result" aria-labelledby="shareTitle">
+      <h2 id="shareTitle">Each share pays</h2>
+      <div class="big" id="big"><strong id="share"></strong><span id="alt"></span></div>
+      <p class="sum" id="sum"></p>
+      <dl id="totals">
+        <div><dt>Bill</dt><dd id="tBill"></dd></div>
+        <div><dt id="tTipLabel"></dt><dd id="tTip"></dd></div>
+        <div class="strong"><dt>Total</dt><dd id="tTotal"></dd></div>
+        <div class="left"><dt id="tLeftLabel"></dt><dd id="tLeft"></dd></div>
+      </dl>
+    </section>
+  </main>
+  <p class="warn" id="warn" role="alert" hidden>This browser is not letting the page save, so your split will be lost if you refresh.</p>
+</div>
+<div class="toast" id="toast" role="status" hidden><span id="toastText"></span><button type="button" id="undo">Undo</button></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const KEY = 'split-it-v1', MAX_SHARES = 99, MAX_CENTS = 99999999;
+
+/* ---------- state ---------- */
+// paid: false, or true. paidCents: what they owed when they were crossed out.
+const person = (id, name, shares) => ({ id, name, shares, paid: false, paidCents: null });
+const fromSketch = () => ({ bill: '84.50', tip: '10', other: '', nextId: 4,
+  people: [person(1, 'Ada', 1), person(2, 'Tom', 2), person(3, 'Mei', 1)] });
+
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    if (!s || !Array.isArray(s.people)) return fromSketch();
+    const people = s.people.filter(p => p && typeof p.name === 'string').map((p, i) => ({
+      id: i + 1, name: p.name,
+      shares: Math.min(MAX_SHARES, Math.max(1, Math.trunc(p.shares) || 1)),
+      paid: p.paid === true,
+      paidCents: p.paid === true && Number.isInteger(p.paidCents) ? p.paidCents : null }));
+    return { bill: String(s.bill ?? ''), tip: ['0', '10', '15', 'other'].includes(s.tip) ? s.tip : '10',
+      other: String(s.other ?? ''), nextId: people.length + 1, people };
+  } catch { return fromSketch(); }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); $('warn').hidden = true; }
+  catch { $('warn').hidden = false; }
+}
+let state = load();
+
+/* ---------- money, always in whole cents ---------- */
+// Returns the number times 100 as a whole number, null when empty, NaN when it can't be read.
+function hundredths(text) {
+  let t = text.replace(/[\s$%]/g, '');
+  if (!t) return null;
+  if (/^\d{1,3}(,\d{3})+(\.\d*)?$/.test(t)) t = t.replace(/,/g, '');            // 1,234.50
+  else if (/^\d{1,3}(\.\d{3})+,\d*$/.test(t)) t = t.replace(/\./g, '').replace(',', '.'); // 1.234,50
+  else t = t.replace(',', '.');                                                // 84,50
+  const m = /^(\d*)(?:\.(\d{0,2}))?$/.exec(t);
+  if (!m || !(m[1] || m[2])) return NaN;
+  return Number(m[1] || 0) * 100 + Number((m[2] || '').padEnd(2, '0'));
+}
+const dollars = c => (c < 0 ? '-' : '') + '$' + Math.floor(Math.abs(c) / 100).toLocaleString('en-US') + '.' + String(Math.abs(c) % 100).padStart(2, '0');
+
+// Everyone gets their share rounded down; leftover cents go to whoever lost most to the rounding.
+function split(total, people) {
+  const n = people.reduce((a, p) => a + p.shares, 0);
+  if (!n) return [];
+  const owed = people.map(p => Math.floor(total * p.shares / n));
+  let left = total - owed.reduce((a, b) => a + b, 0);
+  people.map((p, i) => [total * p.shares % n, i]).sort((a, b) => b[0] - a[0] || a[1] - b[1])
+    .slice(0, left).forEach(([, i]) => owed[i]++);
+  return owed;
+}
+
+function work() {
+  const bill = hundredths(state.bill);
+  const rate = state.tip === 'other' ? hundredths(state.other) : Number(state.tip) * 100;
+  const billError = Number.isNaN(bill) ? 'Type an amount like 84.50' : bill > MAX_CENTS ? 'The biggest bill this can split is $999,999.99' : '';
+  const tipError = Number.isNaN(rate) ? 'Type a number like 12 or 12.5' : rate > 10000 ? 'The tip can be 100% at most' : '';
+  const ok = bill !== null && rate !== null && !billError && !tipError;
+  const tip = ok ? Math.floor((bill * rate + 5000) / 10000) : 0;
+  const total = ok ? bill + tip : 0;
+  return { bill, rate, billError, tipError, ok, tip, total, owed: ok ? split(total, state.people) : [] };
+}
+
+/* ---------- drawing ---------- */
+const rows = new Map();
+const svg = d => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"/></svg>`;
+
+function makeRow(id) {
+  const li = document.createElement('li');
+  li.className = 'person';
+  li.innerHTML = `<button type="button" class="who"><span class="name"><span></span></span><span class="owes"></span></button>
+    <div class="steps" role="group"><button type="button" class="icon less">${svg('M4 10h12')}</button><output></output><button type="button" class="icon more">${svg('M4 10h12M10 4v12')}</button></div>
+    <button type="button" class="icon remove">${svg('M4 4l12 12M16 4L4 16')}</button>`;
+  const get = () => state.people.find(p => p.id === id);
+  const q = s => li.querySelector(s);
+  q('.who').onclick = () => {
+    hideToast();
+    const p = get(), w = work();
+    p.paid = !p.paid;
+    p.paidCents = p.paid && w.ok ? w.owed[state.people.indexOf(p)] : null;
+    update();
+  };
+  const step = by => { hideToast(); const p = get(); p.shares = Math.min(MAX_SHARES, Math.max(1, p.shares + by)); update(); };
+  q('.less').onclick = () => step(-1);
+  q('.more').onclick = () => step(1);
+  q('.remove').onclick = () => {
+    const before = snapshot(), p = get(), i = state.people.indexOf(p);
+    state.people.splice(i, 1);
+    update();
+    const next = state.people[i] || state.people[i - 1];
+    (next ? rows.get(next.id).querySelector('.who') : $('add')).focus({ preventScroll: true });
+    toast(`${p.name} removed`, before);
+  };
+  return li;
+}
+
+function drawPeople(w) {
+  for (const [id, li] of rows) if (!state.people.some(p => p.id === id)) { li.remove(); rows.delete(id); }
+  state.people.forEach((p, i) => {
+    let li = rows.get(p.id);
+    if (!li) rows.set(p.id, li = makeRow(p.id));
+    if ($('people').children[i] !== li) $('people').insertBefore(li, $('people').children[i] || null);
+    const q = s => li.querySelector(s);
+    li.classList.toggle('paid', p.paid);
+    q('.who').setAttribute('aria-pressed', p.paid);
+    q('.who').title = p.paid ? 'Tap to undo paid' : 'Tap when paid';
+    q('.name span').textContent = p.name;
+    const owes = q('.owes');
+    owes.textContent = '';
+    if (w.ok) {
+      const b = document.createElement('b');
+      const was = p.paid && p.paidCents !== null ? p.paidCents : w.owed[i], diff = w.owed[i] - was;
+      b.textContent = dollars(was);
+      owes.append(p.paid ? 'paid ' : '', b);
+      if (diff) {
+        const s = document.createElement('span');
+        s.className = 'diff';
+        s.textContent = diff > 0 ? `owes ${dollars(diff)} more` : `gets ${dollars(-diff)} back`;
+        owes.append(' ', s);
+      }
+    } else owes.textContent = p.paid ? 'paid' : '';
+    q('output').textContent = p.shares;
+    q('.steps').setAttribute('aria-label', `Shares ${p.name} pays for`);
+    q('.less').setAttribute('aria-label', `One share less for ${p.name}`);
+    q('.more').setAttribute('aria-label', `One share more for ${p.name}`);
+    q('.remove').setAttribute('aria-label', `Remove ${p.name}`);
+    q('.less').disabled = p.shares <= 1;
+    q('.more').disabled = p.shares >= MAX_SHARES;
+  });
+  $('hint').textContent = state.people.length ? 'Tap a name when they have paid.' : 'Nobody yet. Add the first person.';
+}
+
+function showError(box, input, el, msg) {
+  $(box).classList.toggle('bad', !!msg);
+  $(input).setAttribute('aria-invalid', !!msg);
+  if ($(el).textContent !== msg) $(el).textContent = msg;
+  $(el).hidden = !msg;
+}
+
+function drawResult(w) {
+  const n = state.people.reduce((a, p) => a + p.shares, 0), ready = w.ok && n > 0;
+  $('totals').hidden = !w.ok;
+  $('alt').textContent = '';
+  if (!ready) {
+    $('share').textContent = '$ –.––';
+    $('big').classList.remove('long');
+    $('sum').textContent = w.billError || w.bill === null ? 'Type the bill total to see the split.'
+      : !w.ok ? 'Type the tip to see the split.' : 'Add a person to see the split.';
+  } else {
+    const low = Math.floor(w.total / n), extra = w.total % n;       // `extra` shares pay one cent more
+    const main = extra * 2 >= n ? low + 1 : low;
+    $('share').textContent = dollars(main);
+    $('big').classList.toggle('long', dollars(main).length > 8);
+    if (extra) $('alt').textContent = 'or ' + dollars(main === low ? low + 1 : low);
+    $('sum').textContent = (extra ? `${extra} × ${dollars(low + 1)} + ${n - extra} × ${dollars(low)}` : `${n} × ${dollars(low)}`) + ` = ${dollars(w.total)}`;
+  }
+  if (!w.ok) return;
+  $('tBill').textContent = dollars(w.bill);
+  $('tTipLabel').textContent = `Tip ${w.rate / 100}%`;
+  $('tTip').textContent = dollars(w.tip);
+  $('tTotal').textContent = dollars(w.total);
+  const got = state.people.reduce((a, p, i) => a + (p.paid ? p.paidCents ?? w.owed[i] : 0), 0), left = w.total - got;
+  const done = n > 0 && left === 0 && state.people.every(p => p.paid);
+  $('tLeftLabel').textContent = done ? 'Everyone has paid' : left < 0 ? 'Paid too much' : 'Still to pay';
+  $('tLeft').textContent = dollars(Math.abs(left));
+}
+
+function update() {
+  const w = work();
+  showError('billBox', 'bill', 'billError', w.billError);
+  showError('otherBox', 'other', 'otherError', w.tipError);
+  $('otherRow').hidden = state.tip !== 'other';
+  drawPeople(w);
+  drawResult(w);
+  save();
+}
+function fill() { // put saved values into the boxes
+  $('bill').value = state.bill;
+  $('other').value = state.other;
+  document.querySelector(`#tips input[value="${state.tip}"]`).checked = true;
+  update();
+}
+
+/* ---------- undo ---------- */
+const snapshot = () => JSON.stringify(state);
+let undoTo = null, timer;
+function toast(text, before) {
+  undoTo = before;
+  $('toastText').textContent = text;
+  $('toast').hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(hideToast, 7000);
+}
+function hideToast() { $('toast').hidden = true; undoTo = null; clearTimeout(timer); }
+$('undo').onclick = () => { if (undoTo) state = JSON.parse(undoTo); hideToast(); fill(); };
+
+/* ---------- controls ---------- */
+$('bill').oninput = e => { hideToast(); state.bill = e.target.value; update(); };
+$('bill').onblur = () => { // tidy 84,5 into 84.50
+  const c = hundredths(state.bill);
+  if (c !== null && !Number.isNaN(c)) { $('bill').value = state.bill = (c / 100).toFixed(2); update(); }
+};
+$('other').oninput = e => { hideToast(); state.other = e.target.value; update(); };
+for (const id of ['bill', 'other']) $(id).onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+$('tips').onchange = e => {
+  hideToast(); state.tip = e.target.value; update();
+};
+$('tips').onclick = e => { // a tap (not arrow keys) on "other" goes straight to typing
+  if (e.target.value === 'other' && e.detail > 0) { state.tip = 'other'; update(); $('other').focus(); }
+};
+
+const adding = on => { $('adder').hidden = !on; $('add').hidden = on; };
+$('add').onclick = () => { adding(true); $('newName').focus(); };
+$('adder').onsubmit = e => {
+  e.preventDefault();
+  const name = $('newName').value.trim().replace(/\s+/g, ' ');
+  $('newName').value = '';
+  if (!name) { adding(false); $('add').focus(); return; }
+  hideToast();
+  state.people.push(person(state.nextId++, name, 1));
+  update();
+  $('newName').focus(); // ready for the next name
+};
+$('newName').onkeydown = e => { if (e.key === 'Escape') { $('newName').value = ''; adding(false); $('add').focus(); } };
+$('adder').addEventListener('focusout', e => {
+  if (!$('adder').contains(e.relatedTarget) && document.hasFocus() && !$('newName').value.trim())
+    setTimeout(() => { if (!$('adder').contains(document.activeElement)) adding(false); }, 150);
+});
+
+$('reset').onclick = () => {
+  const before = snapshot();
+  state = { bill: '', tip: '10', other: '', nextId: state.nextId, people: [] };
+  fill();
+  $('bill').focus();
+  toast('Everything cleared', before);
+};
+
+fill();
+</script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moth: overnight laptop repair</title>
+<meta name="description" content="Moth is a laptop repair shop that works at night. Drop off before 8 pm, collect at 8 am.">
+<meta name="theme-color" content="#e98f9e">
+<style>
+:root{
+  --dusk:#e98f9e; --ink:#20220f; --wing:#33361a; --olive:#5d6130;
+  --pale:#fdeeea; --lamp:#ffdf7e; --red:#981132;
+  --display:"Avenir Next Condensed","Bahnschrift","Roboto Condensed","sans-serif-condensed","Arial Narrow",sans-serif;
+  --body:"Avenir Next","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --gut:clamp(20px,4vw,56px);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:400 17px/1.5 var(--body);color:var(--ink);background:var(--ink)}
+h1,h2,h3,.big{font-family:var(--display);font-stretch:75%;font-weight:700;line-height:.98;letter-spacing:-.01em;text-wrap:balance}
+svg{display:block}
+[hidden]{display:none!important}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:var(--gut)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:12px 26px;border:0;border-radius:6px;
+  background:var(--ink);color:var(--lamp);font:700 19px/1.2 var(--body);text-decoration:none;text-align:center;cursor:pointer;transition:background .15s}
+.btn:hover{background:#3d411d}
+
+/* dusk */
+.dusk{background:var(--dusk);overflow:hidden}
+.word{height:38px;width:auto}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 410px;column-gap:clamp(28px,5vw,72px);grid-template-rows:auto 1fr;align-items:start}
+.say{padding-top:26px}
+h1{font-size:clamp(46px,6vw,77px);margin-top:26px}
+h1 span{display:block}
+.say p{max-width:33em;margin-top:16px;font-size:18px}
+.say .btn{display:none;margin-top:22px}
+.mothbox{grid-row:2;width:100%;max-width:700px;margin-top:6px}
+.moth{width:100%;height:auto;overflow:visible}
+.wing{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wing .base{fill:var(--wing);transition:fill .2s}
+.wing .edge{fill:none;stroke:var(--pale);stroke-width:13}
+.wing .pat{color:#c96c80;transition:color .2s}
+.wing .plate{fill:var(--wing);transition:fill .2s}
+.wing text{font:700 43px var(--display);font-stretch:75%;fill:var(--pale);text-anchor:middle;transition:fill .2s}
+@media (hover:hover){.wing:not(.on):hover .base,.wing:not(.on):hover .plate{fill:#4a4e25}}
+.wing.on .base,.wing.on .plate{fill:var(--lamp)}
+.wing.on .pat{color:#d98a2f}
+.wing.on text{fill:var(--ink)}
+.half{transform-box:view-box;transform-origin:400px 280px;animation:open 1s cubic-bezier(.2,.8,.3,1) both}
+@keyframes open{from{transform:scaleX(.35)}to{transform:none}}
+.cap{text-align:center;font-weight:600;min-height:3em;margin-top:2px}
+
+/* the repair tag */
+.tag{grid-column:2;grid-row:1/3;margin-bottom:28px;background:var(--pale);padding:62px 28px 28px;
+  clip-path:polygon(52px 0,calc(100% - 52px) 0,100% 52px,100% 100%,0 100%,0 52px);position:relative}
+.tag::before{content:"";position:absolute;top:18px;left:50%;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--dusk);box-shadow:0 0 0 7px var(--olive)}
+.tag h2{font-size:36px}
+.slot{margin:6px 0 14px;font-size:16px}
+.slot b,.slot span{display:block}
+.f{margin-bottom:13px;border:0;padding:0;min-width:0}
+label.l,legend{display:block;font-weight:600;margin-bottom:5px;padding:0}
+input.t,textarea{width:100%;font:400 17px/1.4 var(--body);color:var(--ink);background:#fff;border:2px solid var(--olive);border-radius:6px;padding:9px 12px}
+input.t{height:48px}
+textarea{height:72px;resize:vertical;display:block}
+input.t:focus-visible,textarea:focus-visible{outline-offset:0}
+.bad input.t,.bad textarea{border-color:var(--red);background:#fff6f6}
+.err{color:var(--red);font-weight:600;font-size:15px;line-height:1.35;margin-top:5px}
+.err:empty{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chips label{position:relative;cursor:pointer}
+.chips input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.chips span{display:block;padding:9px 13px;line-height:24px;font-size:16px;font-weight:600;border:2px solid var(--olive);border-radius:6px}
+.chips label:hover input:not(:checked)+span{background:#f7d5d2}
+.chips input:checked+span{background:var(--lamp);border-color:var(--ink);box-shadow:inset 0 -4px var(--ink)}
+.chips input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.sub{font-size:16px;margin-bottom:5px;display:block}
+.tip{font-size:15px;line-height:1.4;margin-top:8px;padding:9px 12px;background:var(--lamp);border-radius:6px}
+.tag .btn{width:100%}
+
+/* confirmation */
+.demo{background:var(--lamp);border-radius:6px;padding:12px 14px;margin:14px 0 18px}
+.demo b{display:block;font-size:19px}
+#late{margin-bottom:14px}
+dl{margin-bottom:20px}
+dl div{padding:10px 0;border-top:2px solid var(--ink)}
+dt{font-size:15px}
+dd{margin:0;font-weight:600;overflow-wrap:anywhere;white-space:pre-line}
+.plain{background:none;border:0;font:600 17px var(--body);color:var(--ink);text-decoration:underline;text-underline-offset:4px;min-height:48px;width:100%;cursor:pointer;margin-top:6px}
+#dt:focus{outline:none}
+
+/* street + night */
+.street{margin-bottom:-1px;width:100%;height:clamp(230px,27vw,400px)}
+.night{color:var(--pale);background:var(--ink);padding-block:clamp(44px,6vw,80px) clamp(56px,8vw,112px)}
+.night h2{font-size:clamp(38px,5vw,66px);max-width:16em}
+.hours{list-style:none;padding:0;margin-top:clamp(36px,5vw,64px);display:grid;grid-template-columns:auto 1fr auto;gap:clamp(24px,4vw,64px);align-items:start}
+.time{display:flex;align-items:flex-end;gap:12px;height:clamp(130px,16vw,210px)}
+.time svg{height:100%;width:auto;aspect-ratio:2/3}
+.time .big{font-size:clamp(34px,4vw,54px)}
+.hours h3{font-size:28px;margin-top:20px}
+.hours p{max-width:21em;margin-top:6px}
+.pm{color:var(--dusk)} .am{color:var(--lamp)}
+.flight{width:100%;height:clamp(130px,16vw,210px)}
+
+/* morning */
+.morning{background:var(--lamp);padding-block:clamp(56px,8vw,110px)}
+.morning h2{font-size:clamp(50px,9.4vw,132px);line-height:.92;max-width:9.5em}
+.morning .btn{margin-top:36px}
+footer{color:var(--pale);padding-block:30px;font-size:16px}
+
+@media (max-width:940px){
+  .hero{display:block}
+  .say .btn{display:inline-flex}
+  .mothbox{margin:26px auto 0}
+  .tag{margin:18px auto 34px;max-width:520px}
+}
+@media (max-width:640px){
+  .word{height:32px}
+  .say{padding-top:22px}
+  h1{font-size:clamp(39px,12.4vw,58px)}
+  .say .btn{width:100%}
+  .mothbox{width:calc(100% + 24px);margin-inline:-12px}
+  .wing text{font-size:50px}
+  .tag{padding-inline:20px}
+  .hours{grid-template-columns:1fr;gap:34px}
+  .flight{height:90px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="eight" viewBox="0 0 120 180"><path fill="currentColor" fill-rule="evenodd" d="M60 0a45 45 0 0 1 33 76a55 55 0 1 1-66 0A45 45 0 0 1 60 0Zm0 25a20 20 0 1 0 0 40a20 20 0 1 0 0-40Zm0 70a28 28 0 1 0 0 56a28 28 0 1 0 0-56Z"/><circle cx="60" cy="45" r="8" fill="currentColor"/><circle cx="60" cy="123" r="11" fill="currentColor"/></symbol>
+  <symbol id="wordmark" viewBox="0 0 390 100"><g fill="currentColor"><path d="M0 100V0Q32 8 51 42Q70 8 102 0V100H75V56Q62 62 51 80Q40 62 27 56V100Z"/><path fill-rule="evenodd" d="M166 0a50 50 0 1 1 0 100a50 50 0 1 1 0-100Zm0 25a25 25 0 1 0 0 50a25 25 0 1 0 0-50Z"/><circle cx="166" cy="50" r="10"/><path d="M222 0H306Q304 24 278 26V100H250V26Q224 24 222 0Z"/><path d="M314 0H341V37H363V0H390V100H363V63H341V100H314Z"/></g></symbol>
+</svg>
+
+<main>
+<section class="dusk">
+  <div class="wrap">
+    <div class="hero">
+      <div class="say">
+        <svg class="word" viewBox="0 0 390 100" role="img" aria-label="Moth"><use href="#wordmark"/></svg>
+        <h1><span>Drop off before 8 pm.</span> <span>Collect at 8 am.</span></h1>
+        <p>Moth is a laptop repair shop that works at night. We fix screens, batteries, keyboards and water damage. If we can’t fix it, you don’t pay.</p>
+        <a class="btn" href="#book" data-cta>Book tonight’s drop-off</a>
+      </div>
+
+      <div class="mothbox">
+        <svg class="moth" viewBox="0 0 800 520" aria-hidden="true">
+          <defs>
+            <path id="fw" d="M412 214C470 120 600 44 772 34C792 34 796 50 790 68C770 150 744 214 690 262C610 302 500 292 416 282Z"/>
+            <path id="hw" d="M418 268C500 274 610 282 668 276C690 340 662 424 596 474C560 496 524 482 500 448C470 404 440 356 416 330Z"/>
+            <clipPath id="cf"><use href="#fw"/></clipPath><clipPath id="ch"><use href="#hw"/></clipPath>
+            <pattern id="keys" width="50" height="42" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)"><rect x="4" y="4" width="42" height="34" rx="7" fill="#c96c80"/></pattern>
+          </defs>
+          <!-- antennae: a thick dashed stroke makes the feathering -->
+          <g fill="none" stroke="#33361a"><g id="ant"><path d="M408 168C420 116 452 82 508 66" stroke-width="5" stroke-linecap="round"/><path d="M414 144C430 104 460 82 506 67" stroke-width="24" stroke-dasharray="3 5"/></g><use href="#ant" transform="translate(800 0) scale(-1 1)"/></g>
+
+          <g class="half">
+            <g class="wing" data-fault="Battery"><g transform="translate(800 0) scale(-1 1)"><use href="#hw" class="base"/><g class="pat" clip-path="url(#ch)" fill="currentColor"><path d="M470 390h32v120h-32zM514 390h32v120h-32zM558 390h32v120h-32zM602 390h32v120h-32z"/></g><g clip-path="url(#ch)"><use href="#hw" class="edge"/></g></g><text x="252" y="364">Battery</text></g>
+            <g class="wing" data-fault="Keyboard"><g transform="translate(800 0) scale(-1 1)"><use href="#fw" class="base"/><g class="pat" clip-path="url(#cf)"><rect x="400" width="400" height="320" fill="url(#keys)"/></g><path class="plate" d="M400 180L668 158Q684 158 682 174L676 218Q674 232 660 232L400 244Z"/><g clip-path="url(#cf)"><use href="#fw" class="edge"/></g></g><text x="238" y="212">Keyboard</text></g>
+          </g>
+          <g class="half">
+            <g class="wing" data-fault="Water damage"><use href="#hw" class="base"/><g class="pat" clip-path="url(#ch)" fill="none" stroke="currentColor" stroke-width="9"><circle cx="592" cy="446" r="8" fill="currentColor"/><circle cx="592" cy="446" r="28"/><circle cx="592" cy="446" r="50"/></g><g clip-path="url(#ch)"><use href="#hw" class="edge"/></g><text x="548" y="364">Water</text></g>
+            <g class="wing" data-fault="Screen"><use href="#fw" class="base"/><g class="pat" clip-path="url(#cf)" fill="none" stroke="currentColor" stroke-width="8" stroke-linejoin="round"><path d="M694 122L722 88L716 62L750 20M694 122L736 128L752 146L800 150M694 122L700 168L684 194L692 300M694 122L656 150L648 200L618 240L612 300M694 122L650 104L630 72L596 66M650 104L596 128L560 118L500 142M722 88L770 78M700 168L750 190"/></g><g clip-path="url(#cf)"><use href="#fw" class="edge"/></g><text x="548" y="212">Screen</text></g>
+          </g>
+
+          <!-- body -->
+          <path d="M400 268C436 268 440 330 428 380C420 424 410 462 400 484C390 462 380 424 372 380C360 330 364 268 400 268Z" fill="#fdeeea"/>
+          <g fill="none" stroke="#c96c80" stroke-width="13"><path d="M368 322Q400 338 432 322M370 356Q400 372 430 356M376 390Q400 404 424 390M383 422Q400 434 417 422"/></g>
+          <ellipse cx="400" cy="232" rx="42" ry="58" fill="none" stroke="#fdeeea" stroke-width="16" stroke-dasharray="4 3"/>
+          <ellipse cx="400" cy="232" rx="42" ry="58" fill="#fdeeea"/>
+          <path d="M378 196Q388 240 382 280M422 196Q412 240 418 280" stroke="#c96c80" stroke-width="9" fill="none" stroke-linecap="round"/>
+          <circle cx="400" cy="172" r="27" fill="#33361a"/><circle cx="380" cy="164" r="11" fill="#ffdf7e"/><circle cx="420" cy="164" r="11" fill="#ffdf7e"/><circle cx="381" cy="163" r="4.5" fill="#20220f"/><circle cx="419" cy="163" r="4.5" fill="#20220f"/>
+        </svg>
+        <p class="cap" id="cap">Which part is broken? Tap a wing.</p>
+      </div>
+
+      <div class="tag" id="book">
+        <form id="form" novalidate>
+          <h2 id="ft">Book tonight’s drop-off</h2>
+          <p class="slot"><b id="slot-day">Drop off before 8 pm</b><span id="slot-left">Collect at 8 am</span></p>
+          <noscript><p class="err">This form needs JavaScript switched on.</p></noscript>
+          <div class="f" id="f-name"><label class="l" for="name">Your name</label><input class="t" id="name" name="name" autocomplete="name" maxlength="80" required aria-describedby="e-name"><p class="err" id="e-name"></p></div>
+          <div class="f" id="f-phone"><label class="l" for="phone">Phone number</label><input class="t" id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" required aria-describedby="e-phone"><p class="err" id="e-phone"></p></div>
+          <fieldset class="f" id="f-fault"><legend>What’s wrong with the laptop?</legend>
+            <div class="chips">
+              <label><input type="checkbox" name="fault" value="Screen"><span>Screen</span></label>
+              <label><input type="checkbox" name="fault" value="Battery"><span>Battery</span></label>
+              <label><input type="checkbox" name="fault" value="Keyboard"><span>Keyboard</span></label>
+              <label><input type="checkbox" name="fault" value="Water damage"><span>Water damage</span></label>
+            </div>
+            <label class="sub" for="note">Pick any that fit, or use your own words</label>
+            <textarea id="note" name="note" maxlength="500" aria-describedby="e-fault"></textarea>
+            <p class="err" id="e-fault"></p>
+            <p class="tip" id="tip" hidden>Got wet? Switch it off, unplug it, and don’t try to charge it.</p>
+          </fieldset>
+          <button class="btn" id="send">Book tonight’s drop-off</button>
+        </form>
+        <div id="done" hidden>
+          <h2 id="dt" tabindex="-1"></h2>
+          <div class="demo"><b>This is a demo. Nothing was sent.</b>Moth is a made-up shop, so no one has your details and there’s no drop-off to make.</div>
+          <p id="late" hidden>It’s gone 8 pm since you opened this page, so this is for the next drop-off.</p>
+          <dl>
+            <div><dt>Name</dt><dd id="r-name"></dd></div>
+            <div><dt>Phone</dt><dd id="r-phone"></dd></div>
+            <div><dt>What’s wrong</dt><dd id="r-fault"></dd></div>
+            <div><dt>Drop off</dt><dd id="r-drop"></dd></div>
+            <div><dt>Collect</dt><dd id="r-coll"></dd></div>
+          </dl>
+          <button class="btn" type="button" id="edit">Change something</button>
+          <button class="plain" type="button" id="again">Clear it and start again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <svg class="street" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path fill="#b8637a" d="M0 360V170l60-50 60 50v-40h90v60l70-60 70 60v-90h110v90l80-70 80 70v-30h120v30l70-60 70 60V90h110v90l80-66 80 66v-40h100v40l75-60 75 60v180z"/>
+    <path fill="#33361a" d="M0 360V160H96V360zM116 360V200L196 130L236 165V120h28v70l12 10V360zM276 360V176H436V360zM300 176v-34h30v34zM436 360V220L520 150L604 220V360zM836 360V190H980V360zM930 190v-40h28v40zM980 360V216L1064 140L1100 172V130h28v66l20 20V360zM1148 360V180H1290V360zM1290 360V220L1370 150L1440 212V360z"/>
+    <path fill="#4d5128" d="M20 206h28v40H20zM58 206h28v40H58zM150 224h30v42h-30zM210 224h30v42h-30zM304 206h32v44h-32zM372 206h32v44h-32zM304 278h32v44h-32zM372 278h32v44h-32zM474 240h32v44h-32zM536 240h32v44h-32zM866 220h30v42h-30zM918 220h30v42h-30zM1010 236h30v42h-30zM1084 236h30v42h-30zM1180 210h30v42h-30zM1230 210h30v42h-30zM1180 280h30v42h-30zM1230 280h30v42h-30zM1330 240h30v42h-30zM1384 240h30v42h-30z"/>
+    <!-- the shop -->
+    <path d="M592 360V150Q720 60 848 150V360z" fill="#20220f"/>
+    <svg x="654" y="126" width="132" height="34" viewBox="0 0 390 100" color="#ffdf7e"><use href="#wordmark"/></svg>
+    <path d="M612 182H756V312H612zM772 182h58v178h-58z" fill="#ffdf7e"/><path d="M780 190h42v170h-42z" fill="#5d6130"/><path d="M786 198h30v62h-30z" fill="#ffdf7e"/><circle cx="788" cy="282" r="4" fill="#ffdf7e"/>
+    <g fill="#20220f"><path d="M682 182h4v24h-4zM664 222q2-18 20-18t20 18zM612 286h144v8H612zM630 294h8v18h-8zM730 294h8v18h-8z"/><path d="M640 250h50v30h-50zM634 281h62v5h-62z"/><path d="M708 286v-22h18v22zM711 264l-4-20h4l3 20zM718 264l2-24h4l-2 24z"/></g>
+    <path d="M645 255h40v20h-40z" fill="#e98f9e"/>
+    <path d="M612 312H756l40 48H580z" fill="#ffdf7e" opacity=".28"/>
+    <g fill="#c96c80"><path d="M0 0Q-14-14-18-2Q-14 8 0 4Q14 8 18-2Q14-14 0 0z"/><animateMotion dur="9s" repeatCount="indefinite" path="M724 212c-10-34-80-34-80 6s70 30 80-6z"/></g>
+  </svg>
+</section>
+
+<section class="night">
+  <div class="wrap">
+    <h2>The light on in the street is us, fixing your laptop.</h2>
+    <ol class="hours">
+      <li><div class="time pm" aria-hidden="true"><svg viewBox="0 0 120 180"><use href="#eight"/></svg><span class="big">pm</span></div><h3>Before 8 pm</h3><p>Drop your laptop off at the shop.</p></li>
+      <li><svg class="flight" viewBox="0 0 520 180" aria-hidden="true"><path d="M6 150C90 150 110 40 180 40S250 150 200 150S170 60 270 60S360 130 400 110" fill="none" stroke="#e98f9e" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 15"/><g transform="translate(450 92) rotate(68) scale(.16) translate(-400 -260)" fill="#fdeeea"><use href="#fw"/><use href="#hw"/><use href="#fw" transform="translate(800 0) scale(-1 1)"/><use href="#hw" transform="translate(800 0) scale(-1 1)"/><ellipse cx="400" cy="290" rx="44" ry="160"/></g></svg><h3>Overnight</h3><p>We work on it while you’re not using it.</p></li>
+      <li><div class="time am" aria-hidden="true"><svg viewBox="0 0 120 180"><use href="#eight"/></svg><span class="big">am</span></div><h3>8 am</h3><p>Come back and collect it.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="morning">
+  <div class="wrap">
+    <h2>If we can’t fix it, you don’t pay.</h2>
+    <a class="btn" href="#book" data-cta>Book tonight’s drop-off</a>
+  </div>
+</section>
+</main>
+<footer><div class="wrap">Moth is a made-up shop. This page is a demo and doesn’t send or save anything you type.</div></footer>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)}, $$=function(s){return [].slice.call(document.querySelectorAll(s))};
+  var form=$('#form'), done=$('#done'), boxes=$$('[name=fault]'), wings=$$('.wing');
+
+  /* Which drop-off is next? Before 8 pm it's today's, from 8 pm on it's tomorrow's. */
+  function nextDrop(){
+    var now=new Date(), late=now.getHours()>=20;
+    var drop=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(late?1:0),20);
+    var coll=new Date(drop.getFullYear(),drop.getMonth(),drop.getDate()+1,8);
+    return {late:late,drop:drop,coll:coll,mins:Math.ceil((drop-now)/60000)};
+  }
+  function day(d){return d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}
+  function which(s){return s.late?'tomorrow’s':'tonight’s'}
+  function span(m){
+    var h=Math.floor(m/60), r=m%60, a=[];
+    if(h)a.push(h+(h===1?' hour':' hours')); if(r)a.push(r+(r===1?' minute':' minutes'));
+    return a.join(' ');
+  }
+  function tick(){
+    var s=nextDrop(), t='Book '+which(s)+' drop-off';
+    $('#ft').textContent=t; $('#send').textContent=t;
+    $$('[data-cta]').forEach(function(a){a.textContent=t});
+    $('#slot-day').textContent=day(s.drop)+', before 8 pm';
+    $('#slot-left').textContent=s.late?'It’s gone 8 pm, so tonight’s drop-off has closed.':'You have '+span(s.mins)+' to get here.';
+  }
+  var shownDay=+nextDrop().drop;
+  tick(); setInterval(tick,10000); document.addEventListener('visibilitychange',tick);
+
+  /* The wings and the checkboxes are the same choice. */
+  function picked(){return boxes.filter(function(b){return b.checked}).map(function(b){return b.value})}
+  function sync(){
+    var on=picked();
+    wings.forEach(function(w){w.classList.toggle('on',on.indexOf(w.dataset.fault)>-1)});
+    $('#tip').hidden=on.indexOf('Water damage')<0;
+    $('#cap').textContent=on.length?'On your booking form: '+on.join(', ').toLowerCase()+'.':'Which part is broken? Tap a wing.';
+  }
+  wings.forEach(function(w){w.addEventListener('click',function(){
+    if(form.hidden) return;
+    var b=boxes.filter(function(x){return x.value===w.dataset.fault})[0];
+    b.checked=!b.checked; sync(); recheck('fault');
+  })});
+
+  var checks={
+    name:function(){
+      var v=$('#name').value.trim();
+      if(!v) return 'Please tell us your name.';
+      if(!/\p{L}/u.test(v)) return 'That doesn’t look like a name. Please use letters.';
+      return '';
+    },
+    phone:function(){
+      var v=$('#phone').value.trim(), n=v.replace(/\D/g,'').length;
+      if(!v) return 'Please add a phone number.';
+      if(!/^\+?[\d\s().\-\/]+$/.test(v)) return 'Please use only numbers and spaces, with a + at the start if you need it.';
+      if(n<7) return 'That number looks too short. Please check it.';
+      if(n>15) return 'That number looks too long. Please check it.';
+      return '';
+    },
+    fault:function(){
+      var v=$('#note').value.trim();
+      if(picked().length) return '';
+      if(!v) return 'Pick a problem, or tell us what’s wrong.';
+      if(v.length<4) return 'Please tell us a little more.';
+      return '';
+    }
+  };
+  var target={name:$('#name'),phone:$('#phone'),fault:$('#note')}, keys=['name','phone','fault'];
+  function show(k,m){
+    $('#e-'+k).textContent=m; $('#f-'+k).classList.toggle('bad',!!m);
+    if(m) target[k].setAttribute('aria-invalid','true'); else target[k].removeAttribute('aria-invalid');
+  }
+  function check(k){var m=checks[k](); show(k,m); return !m}
+  function recheck(k){if($('#f-'+k).classList.contains('bad')) check(k)}
+  keys.forEach(function(k){target[k].addEventListener('input',function(){recheck(k)})});
+  ['name','phone'].forEach(function(k){target[k].addEventListener('change',function(){if(target[k].value.trim()) check(k)})});
+  boxes.forEach(function(b){b.addEventListener('change',function(){sync();recheck('fault')})});
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var bad=keys.filter(function(k){return !check(k)});
+    if(bad.length){
+      target[bad[0]].focus({preventScroll:true});
+      $('#f-'+bad[0]).scrollIntoView({block:'center'});
+      return;
+    }
+    var s=nextDrop();
+    $('#dt').textContent='That’s '+which(s)+' drop-off filled in';
+    $('#late').hidden=shownDay===+s.drop;
+    $('#r-name').textContent=$('#name').value.trim();
+    $('#r-phone').textContent=$('#phone').value.trim();
+    $('#r-fault').textContent=[picked().join(', '),$('#note').value.trim()].filter(Boolean).join('\n');
+    $('#r-drop').textContent=day(s.drop)+', before 8 pm';
+    $('#r-coll').textContent=day(s.coll)+', 8 am';
+    form.hidden=true; done.hidden=false;
+    $('#dt').focus({preventScroll:true}); $('#book').scrollIntoView({block:'start'});
+  });
+  function back(){
+    done.hidden=true; form.hidden=false; tick(); shownDay=+nextDrop().drop;
+    $('#name').focus({preventScroll:true}); $('#book').scrollIntoView({block:'start'});
+  }
+  $('#edit').addEventListener('click',back);
+  $('#again').addEventListener('click',function(){form.reset();keys.forEach(function(k){show(k,'')});sync();back()});
+  sync();
+
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) $('.street').pauseAnimations();
+})();
+</script>
+</body>
+</html>
